@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Structures using Python — Visual Lab (Offline)</title>
+<style>
+  :root{
+    --ink:#2b2118; --paper:#fffdf8; --soft:#6b5d4f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.55;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;}
+
+  /* ============ HEADER ============ */
+  header.site{
+    background:linear-gradient(120deg,#3b2f23,#5a4632 60%,#7a5c38);
+    color:#fff7ea; padding:22px 16px 14px; text-align:center;
+  }
+  header.site h1{font-size:clamp(20px,3.4vw,32px); letter-spacing:.5px;}
+  header.site p{font-size:13px; opacity:.85; margin-top:4px;}
+
+  /* ============ TAB BAR (card style) ============ */
+  nav.tabs{
+    display:grid; grid-template-columns:repeat(6, 1fr);
+    gap:9px; padding:14px 12px; max-width:1100px; margin:0 auto;
+  }
+  .tabswrap{
+    background:#f4ecdf; border-bottom:1px solid #e2d6c2;
+  }
+  nav.tabs button{
+    background:#fff; border:none; border-top:4px solid var(--tabc,#999);
+    border-radius:12px; padding:9px 5px 8px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    box-shadow:0 2px 7px rgba(60,40,10,.09);
+    color:#5a4a36; font-family:inherit; transition:transform .2s, box-shadow .2s;
+    opacity:1;
+  }
+  nav.tabs button .tico{font-size:21px; line-height:1.1;}
+  nav.tabs button .tnum{font-size:9px; font-weight:800; letter-spacing:1.6px; color:var(--tabc,#999);}
+  nav.tabs button .tname{font-size:10.5px; font-weight:700; line-height:1.15; text-align:center;}
+  nav.tabs button:hover{transform:translateY(-3px); box-shadow:0 7px 16px rgba(60,40,10,.18);}
+  nav.tabs button.active{
+    background:var(--tabc,#999); border-top-color:rgba(255,255,255,.55);
+    color:#fff; transform:translateY(-3px);
+    box-shadow:0 8px 18px rgba(0,0,0,.28);
+  }
+  nav.tabs button.active .tnum{color:rgba(255,255,255,.85);}
+  nav.tabs button.active .tname{color:#fff;}
+  nav.tabs button.active::after{
+    content:''; width:26px; height:3.5px; border-radius:2px;
+    background:rgba(255,255,255,.9); margin-top:3px;
+  }
+  nav.tabs button:focus-visible{outline:3px solid #2b2118; outline-offset:2px;}
+  @media (max-width:700px){
+    nav.tabs{grid-template-columns:repeat(6, 1fr); gap:6px;}
+    nav.tabs button .tname{display:none;}
+    nav.tabs button{padding:7px 4px 6px;}
+  }
+
+  /* ============ TAB PANELS ============ */
+  .panel{display:none; max-width:1000px; margin:0 auto; padding:26px 16px 70px;}
+  .panel.show{display:block; animation:fadeUp .45s ease;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+
+  .panel .banner{
+    border-radius:var(--radius); padding:26px 22px; color:#fff;
+    background:linear-gradient(120deg,var(--c1),var(--c2));
+    box-shadow:0 8px 24px rgba(0,0,0,.14); margin-bottom:22px;
+  }
+  .panel .banner .exp-no{font-size:12px; letter-spacing:3px; text-transform:uppercase; opacity:.85;}
+  .panel .banner h2{font-size:clamp(22px,3.4vw,34px); margin:4px 0 6px;}
+  .panel .banner p{font-size:15px; max-width:680px; opacity:.95;}
+
+  .card{
+    background:#fff; border:1px solid #ece2d0; border-radius:var(--radius);
+    padding:20px 18px; margin-bottom:22px; box-shadow:0 3px 14px rgba(60,40,10,.06);
+  }
+  .card h3{font-size:20px; color:var(--c1); margin-bottom:10px;}
+  .card h4{font-size:15px; margin:14px 0 6px; color:var(--c2);}
+  .tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; color:#fff; background:var(--c1);
+    border-radius:999px; padding:4px 12px; margin-bottom:8px;
+  }
+
+  /* explanation helpers */
+  .story{
+    background:var(--tint); border-left:5px solid var(--c1);
+    border-radius:8px; padding:12px 14px; margin:10px 0; font-size:14.5px;
+  }
+  ol.steps{margin:8px 0 4px 22px; font-size:14.5px;}
+  ol.steps li{margin:5px 0;}
+  .keyword{font-weight:700; color:var(--c1);}
+
+  /* ============ CONTROLS ============ */
+  .modes{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px;}
+  .modes button{
+    font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer;
+    border:2px solid var(--c1); color:var(--c1); background:#fff;
+    border-radius:999px; padding:7px 16px; transition:.2s;
+  }
+  .modes button.sel{background:var(--c1); color:#fff;}
+  .modes button:hover{transform:translateY(-1px);}
+
+  .userbox{
+    display:none; gap:10px; flex-wrap:wrap; align-items:flex-end;
+    background:var(--tint); border-radius:10px; padding:12px; margin-bottom:12px;
+  }
+  .userbox.show{display:flex;}
+  .userbox label{font-size:12.5px; font-weight:700; display:block; margin-bottom:3px; color:var(--soft);}
+  .userbox input{
+    font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px;
+    border:1.5px solid #cdbfa8; width:230px; max-width:100%;
+  }
+  .userbox input.small{width:90px;}
+  .userbox .go{
+    font-family:inherit; font-weight:700; font-size:14px; color:#fff; cursor:pointer;
+    background:var(--c2); border:none; border-radius:8px; padding:9px 18px;
+  }
+  .userbox .err{width:100%; color:#b3261e; font-size:13px; font-weight:600; display:none;}
+
+  .player{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px;}
+  .player button{
+    font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+    border:none; border-radius:8px; padding:8px 16px; color:#fff;
+    background:var(--c1); transition:.15s;
+  }
+  .player button.alt{background:#8d7c66;}
+  .player button:hover{filter:brightness(1.08);}
+  .player button:disabled{opacity:.4; cursor:not-allowed;}
+
+  /* ============ STAGE (boxes) ============ */
+  .stage{
+    background:#fbf7ef; border:1.5px dashed #d8c9ad; border-radius:12px;
+    padding:22px 12px 14px; text-align:center; overflow-x:auto;
+  }
+  .row{display:flex; gap:8px; justify-content:center; flex-wrap:nowrap; min-width:max-content; margin:0 auto;}
+  .cell{
+    width:54px; height:54px; border-radius:10px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:17px; color:#3b2f23;
+    background:#fff; border:2.5px solid #d8c9ad; position:relative;
+    transition:transform .35s, background .35s, border-color .35s, opacity .35s, color .35s;
+  }
+  .cell .idx{
+    position:absolute; bottom:-20px; font-size:11px; font-weight:600; color:#9a8a72;
+  }
+  .cell .mark{
+    position:absolute; top:-22px; font-size:11px; font-weight:800; color:var(--c2);
+    letter-spacing:1px;
+  }
+  .cell.checking{background:var(--c1); border-color:var(--c1); color:#fff; transform:translateY(-8px) scale(1.08); box-shadow:0 8px 16px rgba(0,0,0,.18);}
+  .cell.found{background:#1d8a4e; border-color:#1d8a4e; color:#fff; transform:translateY(-8px) scale(1.12); box-shadow:0 8px 18px rgba(29,138,78,.4);}
+  .cell.done{opacity:.38;}
+  .cell.dead{opacity:.18; transform:scale(.85);}
+  .cell.inrange{border-color:var(--c2);}
+  @keyframes pulseFound{0%,100%{transform:translateY(-8px) scale(1.12);}50%{transform:translateY(-12px) scale(1.18);}}
+  .cell.found{animation:pulseFound 1s ease 2;}
+
+  /* ============ STAGE (bars for sorting) ============ */
+  .bars{
+    display:flex; align-items:flex-end; gap:8px; justify-content:center;
+    height:200px; padding-top:26px; min-width:max-content; margin:0 auto;
+  }
+  .bar{
+    width:46px; flex:0 0 auto; border-radius:8px 8px 0 0; position:relative;
+    background:linear-gradient(180deg,#9ec9bf,#7fb3a6); border:2px solid #6aa294; border-bottom-width:4px;
+    transition:height .4s ease, background .3s, border-color .3s, transform .3s;
+  }
+  .bar .val{
+    position:absolute; top:-24px; width:100%; text-align:center;
+    font-weight:800; font-size:14px; color:#3b2f23;
+  }
+  .bar .bidx{
+    position:absolute; bottom:-22px; width:100%; text-align:center;
+    font-size:11px; font-weight:600; color:#9a8a72;
+  }
+  .bar.cmpA{background:linear-gradient(180deg,#ffd089,#f2a541); border-color:#d98c1f; transform:translateY(-8px);}
+  .bar.swapA{background:linear-gradient(180deg,#ff9d9d,#e85d5d); border-color:#c43c3c; transform:translateY(-14px) scale(1.06);}
+  .bar.minA{background:linear-gradient(180deg,#f0a8c8,#d4639b); border-color:#b03d78; transform:translateY(-8px);}
+  .bar.lockA{background:linear-gradient(180deg,var(--c1),var(--c2)); border-color:var(--c2);}
+  .bar.lockA .val{color:var(--c2);}
+  .bar.pivA{background:linear-gradient(180deg,#ffe08a,#e6b94d); border-color:#c79a2a; transform:translateY(-10px);}
+  .bar.okA{background:linear-gradient(180deg,#9ad9b5,#4caf7d); border-color:#2f8a5a;}
+  .bar.dimA{opacity:.22; transform:scale(.92);}
+
+  /* ============ STAGE (stack & queue) ============ */
+  .stackzone{
+    display:flex; flex-direction:column-reverse; align-items:center; gap:7px;
+    min-height:250px; justify-content:flex-start; padding:14px 0 0; position:relative;
+  }
+  .basefloor{width:230px; height:7px; background:#d8c9ad; border-radius:4px; margin:0 auto;}
+  .plate{
+    width:175px; height:42px; border-radius:9px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px; color:#fff; position:relative;
+    background:linear-gradient(120deg,var(--c1),var(--c2));
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+  }
+  .plate.newp{animation:dropIn .5s ease;}
+  .plate.hl{outline:3.5px solid #f2a541; outline-offset:2px; transform:scale(1.05);}
+  .plate .toplbl{
+    position:absolute; left:-62px; font-size:11px; font-weight:800;
+    color:var(--c2); letter-spacing:1px; white-space:nowrap;
+  }
+  @keyframes dropIn{from{transform:translateY(-70px); opacity:0;}}
+  .emptyhint{
+    width:175px; height:42px; border:2.5px dashed #d8c9ad; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    color:#b3a489; font-size:13px; font-weight:600;
+  }
+  .ghostlayer{position:absolute; top:0; left:0; right:0; display:flex; justify-content:center; pointer-events:none;}
+  .ghostp{
+    width:175px; height:42px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#fff; background:linear-gradient(120deg,#e85d5d,#c43c3c);
+    animation:flyUp .9s ease forwards;
+  }
+  @keyframes flyUp{to{transform:translateY(-60px); opacity:0;}}
+
+  .qwrap{
+    display:flex; gap:9px; align-items:flex-start; justify-content:center;
+    min-height:130px; padding-top:30px; position:relative; flex-wrap:nowrap;
+    overflow-x:auto;
+  }
+  .qbox{
+    width:64px; height:64px; border-radius:11px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:13.5px; color:#fff; position:relative;
+    background:linear-gradient(120deg,var(--c1),var(--c2));
+    box-shadow:0 4px 10px rgba(0,0,0,.18);
+  }
+  .qbox.newp{animation:slideIn .5s ease;}
+  .qbox.hl{outline:3.5px solid #f2a541; outline-offset:2px; transform:scale(1.06);}
+  .qbox .qlbl{
+    position:absolute; top:-22px; width:100%; text-align:center;
+    font-size:10.5px; font-weight:800; color:var(--c2); letter-spacing:1px;
+  }
+  @keyframes slideIn{from{transform:translateX(80px); opacity:0;}}
+  .ghostq{
+    width:64px; height:64px; border-radius:11px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:13.5px; color:#fff;
+    background:linear-gradient(120deg,#e85d5d,#c43c3c);
+    animation:flyLeft .9s ease forwards;
+  }
+  @keyframes flyLeft{to{transform:translateX(-90px); opacity:0;}}
+  .emptyq{
+    width:64px; height:64px; border:2.5px dashed #d8c9ad; border-radius:11px;
+    display:flex; align-items:center; justify-content:center;
+    color:#b3a489; font-size:11.5px; font-weight:600;
+  }
+  .livebtns{display:none; gap:8px; flex-wrap:wrap; margin:6px 0 14px;}
+  .livebtns.show{display:flex;}
+  .livebtns input{
+    font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px;
+    border:1.5px solid #cdbfa8; width:120px;
+  }
+  .livebtns button{
+    font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+    border:none; border-radius:8px; padding:8px 16px; color:#fff;
+    background:var(--c1);
+  }
+  .livebtns button.alt2{background:#8d7c66;}
+
+  /* ============ STAGE (flower object) ============ */
+  .flowerstage{display:flex; gap:26px; flex-wrap:wrap; align-items:center; justify-content:center; padding-top:8px;}
+  .flowerbox{min-height:250px; display:flex; align-items:center; justify-content:center;}
+  .petalg{transform-box:fill-box; transform-origin:50% 100%; animation:bloom .55s ease backwards;}
+  @keyframes bloom{from{transform:scale(0);}}
+  .nosvg{
+    width:200px; height:230px; border:2.5px dashed #d8c9ad; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    color:#b3a489; font-size:13px; font-weight:600; padding:10px;
+  }
+  .objcard{
+    background:#fff; border:2px solid var(--c1); border-radius:12px; min-width:240px;
+    box-shadow:0 5px 16px rgba(0,0,0,.1); overflow:hidden; text-align:left;
+  }
+  .objcard .ochead{
+    background:linear-gradient(120deg,var(--c1),var(--c2)); color:#fff;
+    font-weight:800; font-size:13.5px; letter-spacing:1px; padding:9px 14px;
+  }
+  .objcard .field{
+    display:flex; justify-content:space-between; gap:14px; padding:10px 14px;
+    border-bottom:1px dashed #f0d7df; font-size:14.5px; transition:background .3s;
+  }
+  .objcard .field:last-child{border-bottom:none;}
+  .objcard .field span{color:#9a8a72; font-weight:600;}
+  .objcard .field b{color:var(--c2);}
+  .objcard .field.hl{background:#fff3c9; animation:fieldFlash .9s ease;}
+  @keyframes fieldFlash{0%{background:#ffd86b;}100%{background:#fff3c9;}}
+  .objcard.ghostcard{border-style:dashed; border-color:#d8c9ad; box-shadow:none;}
+  .objcard.ghostcard .ochead{background:#d8c9ad;}
+
+  /* ============ STAGE (polygon inheritance) ============ */
+  .polystage{display:flex; gap:26px; flex-wrap:wrap; align-items:center; justify-content:center; padding-top:6px;}
+  .treebox{width:100%; display:flex; justify-content:center; margin-bottom:6px;}
+  .shapebox{min-height:200px; min-width:220px; display:flex; align-items:center; justify-content:center;}
+  .pulseNode{animation:nodePulse 1s ease 2;}
+  @keyframes nodePulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+  /* ============ STAGE (overloading machine & overriding pets) ============ */
+  .ovstage{display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:6px;}
+  .calltitle{font-size:16px; font-weight:800; color:var(--c2); min-height:24px; font-family:Georgia,serif;}
+  .ballrow{display:flex; gap:10px; min-height:54px; justify-content:center; align-items:center;}
+  .ball{
+    width:46px; height:46px; border-radius:50%; flex:0 0 auto;
+    background:radial-gradient(circle at 30% 30%, #ffd98a, #b8862f);
+    border:2px solid #8a621d; color:#4a3410;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
+    transition:opacity .4s, transform .4s;
+  }
+  .ball.gone{opacity:0; transform:translateY(60px) scale(.5);}
+  .ball.falling{animation:fallIn .55s ease forwards;}
+  @keyframes fallIn{to{transform:translateY(62px) scale(.45); opacity:0;}}
+  .machine{
+    width:200px; border-radius:14px; padding:10px 14px 14px; text-align:center;
+    background:linear-gradient(160deg,#d8a64a,#a3742a); border:3px solid #7a5618;
+    box-shadow:0 6px 16px rgba(0,0,0,.22);
+  }
+  .machine .slot{width:90px; height:9px; background:#3a2a10; border-radius:5px; margin:0 auto 8px;}
+  .machine .mlabel{font-size:10.5px; font-weight:800; letter-spacing:2px; color:#fff3d6; margin-bottom:5px;}
+  .machine .mdisplay{
+    background:#1c1708; color:#ffe27a; font-family:"Courier New",monospace;
+    font-size:26px; font-weight:800; border-radius:8px; padding:6px 8px;
+    border:2px solid #5a4314; min-height:42px; letter-spacing:2px;
+  }
+  .machine .mdisplay.flash{animation:dispFlash .6s ease;}
+  @keyframes dispFlash{0%{background:#4a3a10;}100%{background:#1c1708;}}
+
+  .petrow{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; padding-top:48px;}
+  .petcard{
+    width:138px; border:2.5px solid #d9c08a; border-radius:13px; padding:12px 8px 10px;
+    background:#fff; text-align:center; position:relative; transition:.25s;
+  }
+  .petcard.activeP{border-color:var(--c1); transform:translateY(-6px); box-shadow:0 8px 18px rgba(0,0,0,.16);}
+  .petcard .emo{font-size:40px; line-height:1.1;}
+  .petcard .pname{font-weight:800; font-size:15px; color:var(--c2); font-family:Georgia,serif; margin-top:2px;}
+  .petcard .pnote{font-size:10.5px; color:#9a8a72; margin-top:3px; line-height:1.35;}
+  .bubble{
+    position:absolute; top:-38px; left:50%; transform:translateX(-50%);
+    background:#fff; border:2.5px solid var(--c1); border-radius:14px;
+    padding:5px 12px; font-weight:800; font-size:13.5px; color:var(--c2);
+    white-space:nowrap; animation:popB .4s ease; box-shadow:0 3px 8px rgba(0,0,0,.12);
+  }
+  .bubble::after{
+    content:''; position:absolute; bottom:-9px; left:50%; transform:translateX(-50%);
+    border:5px solid transparent; border-top-color:var(--c1);
+  }
+  @keyframes popB{from{transform:translateX(-50%) scale(.3); opacity:0;}}
+
+  /* ============ STAGE (comprehension factory) ============ */
+  .factory{display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; padding:10px 0 4px;}
+  .fstage{text-align:center;}
+  .fstage .flbl{font-size:10.5px; font-weight:800; letter-spacing:1.5px; color:#5a8a8a; margin-bottom:5px; text-transform:uppercase;}
+  .ftray{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:340px;}
+  .fchip{
+    min-width:38px; height:38px; padding:0 7px; border-radius:9px; flex:0 0 auto;
+    background:#fff; border:2px solid #7fc4c4; color:#0a6363;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+    transition:all .3s;
+  }
+  .fchip.cur{background:var(--c1); border-color:var(--c2); color:#fff; transform:translateY(-7px) scale(1.12); box-shadow:0 6px 12px rgba(0,0,0,.18);}
+  .fchip.used{opacity:.28;}
+  .fchip.rej{background:#e85d5d; border-color:#c43c3c; color:#fff; text-decoration:line-through; opacity:.85;}
+  .fchip.newc{animation:chipPop .45s ease;}
+  @keyframes chipPop{from{transform:scale(.2); opacity:0;}}
+  .farrow{font-size:22px; color:#7fb4b4; font-weight:800;}
+  .fgate .door{
+    width:64px; height:56px; border:3px solid var(--c2); border-radius:9px;
+    display:flex; align-items:center; justify-content:center; font-size:24px;
+    background:#fff; margin:0 auto; transition:.3s;
+  }
+  .fgate.pass .door{background:#c9f0d8; border-color:#2f8a5a;}
+  .fgate.fail .door{background:#fcd1d1; border-color:#c43c3c;}
+  .fmach{
+    width:88px; height:56px; border-radius:10px; margin:0 auto;
+    background:linear-gradient(160deg,#35a8a8,#0a6363); border:3px solid #084d4d;
+    color:#dff7f7; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px; font-family:Georgia,serif;
+  }
+  .fout{
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;
+    min-height:46px; max-width:330px;
+  }
+  .fout .brk{font-size:30px; font-weight:800; color:var(--c2); font-family:Georgia,serif;}
+  .sleepy .fchip{filter:grayscale(.85); opacity:.5;}
+  .zz{font-size:18px;}
+
+  /* ============ STAGE (combinations) ============ */
+  .combout{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:660px; margin:14px auto 0; min-height:40px;}
+  .cgroup{
+    display:flex; gap:5px; align-items:center; background:#fff; border:2px solid var(--c1);
+    border-radius:10px; padding:5px 10px; font-weight:800; color:var(--c2); font-size:13.5px;
+  }
+  .cgroup.newg{animation:chipPop .45s ease;}
+  .ccount{font-size:15.5px; font-weight:800; color:var(--c2); margin-top:12px;}
+
+  /* ============ STAGE (linked lists) ============ */
+  .llrow{
+    display:flex; align-items:center; gap:0; justify-content:flex-start; flex-wrap:nowrap;
+    overflow-x:auto; min-height:104px; padding:28px 10px 8px; 
+  }
+  .llrow.centered{justify-content:safe center;}
+  .llnode{
+    display:flex; border:2.5px solid var(--c2); border-radius:10px; overflow:visible;
+    flex:0 0 auto; background:#fff; transition:all .3s; position:relative;
+  }
+  .llnode .ldata{padding:11px 13px; font-weight:800; color:var(--c2); min-width:42px; text-align:center; border-radius:8px 0 0 8px; background:#fff;}
+  .llnode .lptr{width:26px; background:var(--c1); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; border-radius:0 7px 7px 0;}
+  .llnode.curL{transform:translateY(-9px); box-shadow:0 9px 16px rgba(0,0,0,.2); border-color:#f2a541;}
+  .llnode.newL{animation:chipPop .5s ease;}
+  .llnode.foundL{border-color:#1d8a4e;}
+  .llnode.foundL .ldata{background:#c9f0d8;}
+  .llnode.delL{border-color:#c43c3c; opacity:.4; transform:scale(.92);}
+  .llarrow{font-size:20px; color:var(--c1); font-weight:800; padding:0 6px; flex:0 0 auto;}
+  .llend{font-size:13px; font-weight:800; color:#9a8a72; padding-left:5px; flex:0 0 auto; white-space:nowrap;}
+  .lltag{
+    position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    font-size:10px; font-weight:800; color:var(--c2); letter-spacing:1px; white-space:nowrap;
+  }
+  .seqout{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:10px; min-height:34px; align-items:center;}
+  .seqout .slbl{font-size:12px; font-weight:800; color:#9a8a72; letter-spacing:1px;}
+
+  .status{
+    margin-top:30px; font-size:14.5px; font-weight:600; min-height:24px; color:var(--ink);
+  }
+  .status .ok{color:#1d8a4e;}
+  .status .no{color:#b3261e;}
+  .targetline{font-size:14px; margin-bottom:14px;}
+  .targetline b{color:var(--c2); font-size:17px;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:14px; font-size:12.5px; color:var(--soft);}
+  .legend span{display:flex; align-items:center; gap:5px;}
+  .dot{width:14px; height:14px; border-radius:4px; display:inline-block; border:1.5px solid rgba(0,0,0,.15);}
+
+  table.cmp{width:100%; border-collapse:collapse; font-size:14px; margin-top:8px;}
+  table.cmp th{background:var(--c1); color:#fff; padding:9px 10px; text-align:left;}
+  table.cmp td{padding:9px 10px; border-bottom:1px solid #eee1cc;}
+  table.cmp tr:nth-child(even) td{background:var(--tint);}
+
+  .soon{
+    text-align:center; padding:70px 20px; color:var(--soft);
+  }
+  .soon .big{font-size:46px;}
+  footer{
+    text-align:center; font-size:13.5px; font-weight:700; letter-spacing:.4px;
+    color:#ffffff; padding:22px 16px;
+    background:linear-gradient(120deg,#0f2a4d,#1f4d85);
+    border-top:4px solid #0a1e38;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  @media (max-width:560px){
+    .cell{width:44px; height:44px; font-size:15px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <h1>Data Structures using Python — Visual Lab</h1>
+  <p>Animated experiments for students · works fully offline · no code, just ideas</p>
+</header>
+
+<div class="tabswrap"><nav class="tabs" id="tabbar"></nav></div>
+
+<!-- ====================================================== -->
+<!-- TAB 1 — LINEAR & BINARY SEARCH                          -->
+<!-- ====================================================== -->
+<section class="panel" id="panel1" style="--c1:#e07b39; --c2:#b3541e; --tint:#fdf1e4;">
+  <div class="banner">
+    <div class="exp-no">Experiment 01</div>
+    <h2>Linear Search &amp; Binary Search</h2>
+    <p>How does a computer <b>find</b> one value inside a list? Watch two famous methods race: the patient one-by-one checker, and the clever half-and-half jumper.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🏫 <b>Linear Search</b> is like the attendance register: the teacher reads names from the top, one by one, until your name appears. It works on <b>any</b> list — sorted or jumbled.
+    </div>
+    <div class="story">
+      📖 <b>Binary Search</b> is like finding a word in a dictionary: you open the <b>middle</b> page. Too far? Jump left. Not far enough? Jump right. Every guess throws away <b>half</b> the book — so it is very fast. But the list <b>must be sorted</b> first.
+    </div>
+    <h4>Linear Search — steps</h4>
+    <ol class="steps">
+      <li>Stand at the <span class="keyword">first box</span> (index 0).</li>
+      <li>Is this the value we want? <span class="keyword">Yes</span> → stop, report the position.</li>
+      <li><span class="keyword">No</span> → move one box right and ask again.</li>
+      <li>Reached the end with no match → report <span class="keyword">"not found"</span>.</li>
+    </ol>
+    <h4>Binary Search — steps</h4>
+    <ol class="steps">
+      <li>Keep two fingers: <span class="keyword">Low</span> on the first box, <span class="keyword">High</span> on the last.</li>
+      <li>Look at the <span class="keyword">Middle</span> box between them.</li>
+      <li>Middle equals target → found! Middle is <b>smaller</b> → move Low to the right of Middle. Middle is <b>bigger</b> → move High to the left of Middle.</li>
+      <li>If Low crosses High → the value is <span class="keyword">not in the list</span>.</li>
+    </ol>
+  </div>
+
+  <!-- LINEAR SEARCH VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① Linear Search — one by one</h3>
+
+    <div class="modes" id="ls-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="ls-user">
+      <div>
+        <label>Your numbers (comma separated, max 12)</label>
+        <input id="ls-arr" placeholder="e.g. 12, 7, 30, 4, 19" value="12, 7, 30, 4, 19">
+      </div>
+      <div>
+        <label>Find this value</label>
+        <input id="ls-target" class="small" placeholder="e.g. 4" value="4">
+      </div>
+      <button class="go" id="ls-go">Run on my data ▶</button>
+      <div class="err" id="ls-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="targetline">Looking for: <b id="ls-tshow"></b></div>
+      <div class="row" id="ls-row"></div>
+      <div class="status" id="ls-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="ls-play">▶ Play</button>
+      <button id="ls-step" class="alt">Step ›</button>
+      <button id="ls-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#e07b39"></span> Checking now</span>
+      <span><span class="dot" style="background:#1d8a4e"></span> Found it</span>
+      <span><span class="dot" style="background:#fff"></span> Not checked yet</span>
+      <span><span class="dot" style="background:#fff; opacity:.38"></span> Already checked</span>
+    </div>
+  </div>
+
+  <!-- BINARY SEARCH VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② Binary Search — cut the list in half</h3>
+
+    <div class="modes" id="bs-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="bs-user">
+      <div>
+        <label>Your numbers (comma separated, max 12 — I will sort them)</label>
+        <input id="bs-arr" placeholder="e.g. 9, 2, 31, 14, 55, 6" value="9, 2, 31, 14, 55, 6">
+      </div>
+      <div>
+        <label>Find this value</label>
+        <input id="bs-target" class="small" placeholder="e.g. 14" value="14">
+      </div>
+      <button class="go" id="bs-go">Run on my data ▶</button>
+      <div class="err" id="bs-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="targetline">Looking for: <b id="bs-tshow"></b> &nbsp;·&nbsp; <small>L = Low · M = Middle · H = High</small></div>
+      <div class="row" id="bs-row"></div>
+      <div class="status" id="bs-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="bs-play">▶ Play</button>
+      <button id="bs-step" class="alt">Step ›</button>
+      <button id="bs-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#e07b39"></span> Middle (checking)</span>
+      <span><span class="dot" style="background:#1d8a4e"></span> Found it</span>
+      <span><span class="dot" style="background:#fff; border-color:#b3541e"></span> Still in the search range</span>
+      <span><span class="dot" style="background:#fff; opacity:.18"></span> Thrown away</span>
+    </div>
+    <p style="font-size:13px; margin-top:10px; color:#8a6a45;">⚠️ Binary search needs a <b>sorted</b> list — your numbers are sorted automatically before the search starts.</p>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Which one should I use?</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Linear Search</th><th>Binary Search</th></tr>
+      <tr><td>List must be sorted?</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Speed on big lists</td><td>Slow — checks every box</td><td>Very fast — halves each step</td></tr>
+      <tr><td>1,000 items → worst case</td><td>1,000 checks</td><td>about 10 checks</td></tr>
+      <tr><td>Easy to write?</td><td>Very easy</td><td>A little harder</td></tr>
+      <tr><td>Best for</td><td>Small or unsorted lists</td><td>Large sorted lists</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- placeholder panels 2..12 -->
+<!-- ====================================================== -->
+<!-- TAB 2 — BUBBLE & SELECTION SORT                         -->
+<!-- ====================================================== -->
+<section class="panel" id="panel2" style="--c1:#2e7d6e; --c2:#1b5e51; --tint:#e6f4f0;">
+  <div class="banner">
+    <div class="exp-no">Experiment 02</div>
+    <h2>Bubble Sort &amp; Selection Sort</h2>
+    <p>How does a jumbled list become a sorted one? Watch values <b>bubble up</b> like air in water, and watch the <b>smallest one get picked</b> again and again.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🫧 <b>Bubble Sort</b> is like heavy and light balls in water: compare two <b>neighbours</b>; if the left one is bigger, swap them. After one full pass, the <b>biggest value floats to the end</b> — just like the biggest bubble reaches the top first. Repeat until no swaps are needed.
+    </div>
+    <div class="story">
+      🏏 <b>Selection Sort</b> is like picking a cricket team by height: scan the whole line, <b>select the shortest player</b>, and send them to the front. Then scan the remaining players for the next shortest. Each round fixes one position permanently.
+    </div>
+    <h4>Bubble Sort — steps</h4>
+    <ol class="steps">
+      <li>Compare <span class="keyword">neighbours</span> — box j and box j+1.</li>
+      <li>Left one bigger? <span class="keyword">Swap</span> them.</li>
+      <li>At the end of a pass, the biggest value is <span class="keyword">locked</span> at the right end.</li>
+      <li>Repeat the pass on the unlocked part until everything is locked.</li>
+    </ol>
+    <h4>Selection Sort — steps</h4>
+    <ol class="steps">
+      <li>Look through the <span class="keyword">unsorted part</span> and remember where the <span class="keyword">minimum</span> is.</li>
+      <li><span class="keyword">Swap</span> that minimum with the first unsorted position.</li>
+      <li>That position is now <span class="keyword">locked</span> — sorted forever.</li>
+      <li>Move one step right and repeat on the rest.</li>
+    </ol>
+  </div>
+
+  <!-- BUBBLE SORT VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① Bubble Sort — neighbours swap, biggest floats right</h3>
+
+    <div class="modes" id="bb-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="bb-user">
+      <div>
+        <label>Your numbers (comma separated, max 10)</label>
+        <input id="bb-arr" placeholder="e.g. 7, 3, 9, 1, 5" value="7, 3, 9, 1, 5">
+      </div>
+      <button class="go" id="bb-go">Run on my data ▶</button>
+      <div class="err" id="bb-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="bars" id="bb-row"></div>
+      <div class="status" id="bb-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="bb-play">▶ Play</button>
+      <button id="bb-step" class="alt">Step ›</button>
+      <button id="bb-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#f2a541"></span> Comparing</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Swapping</span>
+      <span><span class="dot" style="background:#2e7d6e"></span> Locked (sorted)</span>
+      <span><span class="dot" style="background:#7fb3a6"></span> Waiting</span>
+    </div>
+  </div>
+
+  <!-- SELECTION SORT VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② Selection Sort — pick the minimum, place it in front</h3>
+
+    <div class="modes" id="ss-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="ss-user">
+      <div>
+        <label>Your numbers (comma separated, max 10)</label>
+        <input id="ss-arr" placeholder="e.g. 8, 2, 6, 4, 9" value="8, 2, 6, 4, 9">
+      </div>
+      <button class="go" id="ss-go">Run on my data ▶</button>
+      <div class="err" id="ss-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="bars" id="ss-row"></div>
+      <div class="status" id="ss-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="ss-play">▶ Play</button>
+      <button id="ss-step" class="alt">Step ›</button>
+      <button id="ss-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#f2a541"></span> Scanning</span>
+      <span><span class="dot" style="background:#d4639b"></span> Minimum so far</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Swapping</span>
+      <span><span class="dot" style="background:#2e7d6e"></span> Locked (sorted)</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Bubble vs Selection — quick comparison</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Bubble Sort</th><th>Selection Sort</th></tr>
+      <tr><td>How it works</td><td>Swap neighbours again and again</td><td>Find minimum, place it in front</td></tr>
+      <tr><td>Number of swaps</td><td>Many (one per wrong pair)</td><td>Few (at most one per round)</td></tr>
+      <tr><td>Which side gets sorted first?</td><td>Right end (biggest values)</td><td>Left end (smallest values)</td></tr>
+      <tr><td>Speed on big lists</td><td>Slow (n × n comparisons)</td><td>Slow (n × n comparisons)</td></tr>
+      <tr><td>Best for</td><td>Teaching &amp; tiny lists</td><td>When swaps are costly</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 3 — MERGE & QUICK SORT                              -->
+<!-- ====================================================== -->
+<section class="panel" id="panel3" style="--c1:#6a4fb6; --c2:#4b3590; --tint:#efeafa;">
+  <div class="banner">
+    <div class="exp-no">Experiment 03</div>
+    <h2>Merge Sort &amp; Quick Sort</h2>
+    <p>The two champions of sorting. Both use one big idea — <b>Divide and Conquer</b>: break the problem into small pieces, solve the pieces, combine the answers.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      📄 <b>Merge Sort</b> is like sorting exam papers with friends: split the bundle in half, give each half to a friend, they split again... until everyone holds just <b>one paper</b> (one paper is always "sorted"!). Then <b>merge</b>: two friends combine their sorted piles by repeatedly taking the <b>smaller top paper</b>. Merging continues until one fully sorted bundle remains.
+    </div>
+    <div class="story">
+      👑 <b>Quick Sort</b> is like arranging students around a chosen leader (the <b>pivot</b>): everyone <b>shorter</b> than the pivot stands to the left, everyone <b>taller</b> to the right. Now the pivot is in its <b>final correct place</b> — locked forever! Repeat the same trick on the left group and right group separately.
+    </div>
+    <h4>Merge Sort — steps</h4>
+    <ol class="steps">
+      <li><span class="keyword">Divide</span> the list into two halves, again and again, until each piece has one value.</li>
+      <li><span class="keyword">Merge</span> two sorted pieces: compare the front values, take the smaller one first.</li>
+      <li>Keep merging bigger and bigger pieces until the whole list is one sorted piece.</li>
+    </ol>
+    <h4>Quick Sort — steps</h4>
+    <ol class="steps">
+      <li>Choose a <span class="keyword">pivot</span> (here: the last value, shown as a gold bar).</li>
+      <li><span class="keyword">Partition</span>: move values smaller than the pivot to the left side.</li>
+      <li>Place the pivot between the two groups — that position is <span class="keyword">final 🔒</span>.</li>
+      <li>Repeat on the left group and the right group.</li>
+    </ol>
+  </div>
+
+  <!-- MERGE SORT VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① Merge Sort — split, then combine sorted pieces</h3>
+
+    <div class="modes" id="ms-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="ms-user">
+      <div>
+        <label>Your numbers (comma separated, max 10)</label>
+        <input id="ms-arr" placeholder="e.g. 9, 4, 7, 2, 8, 1" value="9, 4, 7, 2, 8, 1">
+      </div>
+      <button class="go" id="ms-go">Run on my data ▶</button>
+      <div class="err" id="ms-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="bars" id="ms-row"></div>
+      <div class="status" id="ms-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="ms-play">▶ Play</button>
+      <button id="ms-step" class="alt">Step ›</button>
+      <button id="ms-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#f2a541"></span> Left half</span>
+      <span><span class="dot" style="background:#d4639b"></span> Right half</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Value being placed</span>
+      <span><span class="dot" style="background:#4caf7d"></span> Merged (sorted piece)</span>
+      <span><span class="dot" style="background:#fff; opacity:.22"></span> Not in this step</span>
+    </div>
+  </div>
+
+  <!-- QUICK SORT VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② Quick Sort — the pivot finds its final home</h3>
+
+    <div class="modes" id="qs-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="qs-user">
+      <div>
+        <label>Your numbers (comma separated, max 10)</label>
+        <input id="qs-arr" placeholder="e.g. 6, 2, 9, 3, 8, 4" value="6, 2, 9, 3, 8, 4">
+      </div>
+      <button class="go" id="qs-go">Run on my data ▶</button>
+      <div class="err" id="qs-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="bars" id="qs-row"></div>
+      <div class="status" id="qs-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="qs-play">▶ Play</button>
+      <button id="qs-step" class="alt">Step ›</button>
+      <button id="qs-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#e6b94d"></span> Pivot (the leader)</span>
+      <span><span class="dot" style="background:#f2a541"></span> Comparing with pivot</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Swapping</span>
+      <span><span class="dot" style="background:#6a4fb6"></span> Locked (final place)</span>
+      <span><span class="dot" style="background:#fff; opacity:.22"></span> Not in this step</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Merge vs Quick — quick comparison</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Merge Sort</th><th>Quick Sort</th></tr>
+      <tr><td>Big idea</td><td>Split, then merge sorted pieces</td><td>Pivot splits into smaller / bigger</td></tr>
+      <tr><td>Speed</td><td>Always fast (n log n)</td><td>Usually fast (n log n), rarely slow</td></tr>
+      <tr><td>Extra memory</td><td>Needs extra space for merging</td><td>Sorts in place — almost no extra space</td></tr>
+      <tr><td>Always the same speed?</td><td>Yes — very predictable</td><td>No — a bad pivot can slow it down</td></tr>
+      <tr><td>Used in real life</td><td>Sorting huge files, linked lists</td><td>Default sort in many languages</td></tr>
+    </table>
+    <p style="font-size:13px; margin-top:10px; color:#6a5a8a;">💡 Both beat Bubble/Selection sort easily: for 1,000 items, Bubble needs ~1,000,000 comparisons; Merge/Quick need only ~10,000.</p>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 4 — STACKS & QUEUES                                 -->
+<!-- ====================================================== -->
+<section class="panel" id="panel4" style="--c1:#c2407a; --c2:#962c5d; --tint:#fbe9f1;">
+  <div class="banner">
+    <div class="exp-no">Experiment 04</div>
+    <h2>Stacks &amp; Queues</h2>
+    <p>Two ways of waiting in line. A <b>stack</b> says "last one in goes out first" — like plates. A <b>queue</b> says "first one in goes out first" — like a ticket counter.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🍽️ <b>Stack = pile of plates (LIFO — Last In, First Out).</b> You always put a new plate on <b>top</b> (<span class="keyword">push</span>) and take a plate from the <b>top</b> (<span class="keyword">pop</span>). The plate that came <b>last</b> leaves <b>first</b>. <span class="keyword">Peek</span> means just looking at the top plate without taking it.
+    </div>
+    <div class="story">
+      🎫 <b>Queue = ticket counter line (FIFO — First In, First Out).</b> A new person joins at the <b>rear</b> (<span class="keyword">enqueue</span>) and the person at the <b>front</b> is served first (<span class="keyword">dequeue</span>). The one who came <b>first</b> leaves <b>first</b> — that is fair!
+    </div>
+    <h4>Where do we use them in real life?</h4>
+    <ol class="steps">
+      <li><span class="keyword">Stack</span> → the <b>Undo</b> button (last change undone first), browser <b>Back</b> button, function calls inside Python itself.</li>
+      <li><span class="keyword">Queue</span> → <b>printer jobs</b> (first sent, first printed), call-centre waiting lines, tasks in an operating system.</li>
+      <li>Taking from an <b>empty</b> stack/queue is an error called <span class="keyword">underflow</span> — watch Example B to see it happen!</li>
+    </ol>
+  </div>
+
+  <!-- STACK VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① Stack — plates go on top, leave from top (LIFO)</h3>
+
+    <div class="modes" id="st-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="livebtns" id="st-live">
+      <input id="st-val" placeholder="value e.g. 50" value="50">
+      <button id="st-push">⬇ Push</button>
+      <button id="st-pop" class="alt2">⬆ Pop</button>
+      <button id="st-peek" class="alt2">👁 Peek</button>
+      <button id="st-clear" class="alt2">🗑 Empty the stack</button>
+    </div>
+
+    <div class="stage">
+      <div class="ghostlayer" id="st-ghost"></div>
+      <div class="stackzone" id="st-zone"></div>
+      <div class="basefloor"></div>
+      <div class="status" id="st-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="st-player">
+      <button id="st-play">▶ Play</button>
+      <button id="st-step" class="alt">Step ›</button>
+      <button id="st-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#c2407a"></span> Plate in the stack</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Popped (leaving)</span>
+      <span><span class="dot" style="background:#fff; border-color:#f2a541"></span> Peek (just looking)</span>
+    </div>
+  </div>
+
+  <!-- QUEUE VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② Queue — join at the rear, served from the front (FIFO)</h3>
+
+    <div class="modes" id="qu-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="livebtns" id="qu-live">
+      <input id="qu-val" placeholder="value e.g. Ravi" value="Ravi">
+      <button id="qu-enq">➕ Enqueue</button>
+      <button id="qu-deq" class="alt2">➖ Dequeue</button>
+      <button id="qu-front" class="alt2">👁 Front</button>
+      <button id="qu-clear" class="alt2">🗑 Empty the queue</button>
+    </div>
+
+    <div class="stage">
+      <div class="qwrap" id="qu-zone"></div>
+      <div class="status" id="qu-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="qu-player">
+      <button id="qu-play">▶ Play</button>
+      <button id="qu-step" class="alt">Step ›</button>
+      <button id="qu-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#c2407a"></span> Person in the line</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Dequeued (served &amp; leaving)</span>
+      <span><span class="dot" style="background:#fff; border-color:#f2a541"></span> Front (just looking)</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Stack vs Queue — quick comparison</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Stack</th><th>Queue</th></tr>
+      <tr><td>Rule</td><td>LIFO — Last In, First Out</td><td>FIFO — First In, First Out</td></tr>
+      <tr><td>Add at</td><td>Top (push)</td><td>Rear (enqueue)</td></tr>
+      <tr><td>Remove from</td><td>Top (pop)</td><td>Front (dequeue)</td></tr>
+      <tr><td>Just look</td><td>peek → top value</td><td>front → first value</td></tr>
+      <tr><td>Real example</td><td>Undo button, plates</td><td>Ticket line, printer jobs</td></tr>
+      <tr><td>Error on empty</td><td colspan="2">Underflow — nothing left to remove</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 5 — THE FLOWER CLASS                                -->
+<!-- ====================================================== -->
+<section class="panel" id="panel5" style="--c1:#d9486f; --c2:#a82d50; --tint:#fcebef;">
+  <div class="banner">
+    <div class="exp-no">Experiment 05</div>
+    <h2>The Flower Class — Classes &amp; Objects</h2>
+    <p>Your first step into <b>Object-Oriented Programming</b>. A class is a <b>blueprint</b>; an object is the <b>real thing</b> built from it. Here, the blueprint is a Flower — and you will watch real flowers being built and changed.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🏗️ <b>Class = blueprint, Object = the building.</b> One house plan (class) can build many houses (objects) — each with its own colour and owner. Our <span class="keyword">Flower class</span> says: "every flower has a <b>name</b>, a number of <b>petals</b>, and a <b>price</b>." From this one blueprint we can create a Rose, a Lotus, a Sunflower...
+    </div>
+    <div class="story">
+      👶 <b>The constructor is the object's birth.</b> The moment you write <span class="keyword">Flower("Rose", 5, 2.50)</span>, the constructor runs once and fills in the starting values. Then:
+      <b>getters</b> (<span class="keyword">get_name, get_petals, get_price</span>) politely <b>ask</b> for a value, and
+      <b>setters</b> (<span class="keyword">set_name, set_petals, set_price</span>) safely <b>change</b> a value.
+    </div>
+    <h4>Why not just touch the values directly?</h4>
+    <ol class="steps">
+      <li>Getters and setters are like a shop counter — you <span class="keyword">ask the shopkeeper</span> instead of jumping over the counter yourself.</li>
+      <li>A setter can <span class="keyword">check the new value first</span> (e.g. petals must be a whole number, price cannot be "hello").</li>
+      <li>This protection idea is called <span class="keyword">encapsulation</span> — keeping data safe inside the object.</li>
+    </ol>
+  </div>
+
+  <!-- FLOWER VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>🌸 The Flower object — built, asked, and changed</h3>
+
+    <div class="modes" id="fl-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="fl-user">
+      <div>
+        <label>Flower name</label>
+        <input id="fl-name" class="small" style="width:130px" placeholder="e.g. Lotus" value="Lotus">
+      </div>
+      <div>
+        <label>Petals (1–16)</label>
+        <input id="fl-petals" class="small" placeholder="e.g. 8" value="8">
+      </div>
+      <div>
+        <label>Price (₹)</label>
+        <input id="fl-price" class="small" placeholder="e.g. 5.50" value="5.50">
+      </div>
+      <button class="go" id="fl-create">Create my flower ▶</button>
+      <div class="err" id="fl-err"></div>
+    </div>
+
+    <div class="livebtns" id="fl-live">
+      <input id="fl-newval" placeholder="new value" value="12">
+      <button id="fl-setname">✏ set_name</button>
+      <button id="fl-setpetals">✏ set_petals</button>
+      <button id="fl-setprice">✏ set_price</button>
+      <button id="fl-getname" class="alt2">👁 get_name</button>
+      <button id="fl-getpetals" class="alt2">👁 get_petals</button>
+      <button id="fl-getprice" class="alt2">👁 get_price</button>
+    </div>
+
+    <div class="stage">
+      <div class="flowerstage">
+        <div class="flowerbox" id="fl-draw"></div>
+        <div id="fl-card"></div>
+      </div>
+      <div class="status" id="fl-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="fl-player">
+      <button id="fl-play">▶ Play</button>
+      <button id="fl-step" class="alt">Step ›</button>
+      <button id="fl-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#ffd86b"></span> Attribute being read / changed</span>
+      <span><span class="dot" style="background:#d9486f"></span> Petal (redraws when petals change)</span>
+    </div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div class="card">
+    <span class="tag">Remember</span>
+    <h3>OOP words — small dictionary</h3>
+    <table class="cmp">
+      <tr><th>Word</th><th>Meaning</th><th>In this experiment</th></tr>
+      <tr><td>Class</td><td>Blueprint / plan</td><td>Flower — says every flower has name, petals, price</td></tr>
+      <tr><td>Object</td><td>Real item built from the blueprint</td><td>The Rose on your screen</td></tr>
+      <tr><td>Constructor</td><td>Runs once at birth, fills starting values</td><td>Flower("Rose", 5, 2.50)</td></tr>
+      <tr><td>Getter</td><td>Asks for a value (reads)</td><td>get_petals() → 5</td></tr>
+      <tr><td>Setter</td><td>Changes a value (writes safely)</td><td>set_price(3.0)</td></tr>
+      <tr><td>Encapsulation</td><td>Data stays protected inside the object</td><td>You go through the methods, not directly</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 6 — POLYGON INHERITANCE                             -->
+<!-- ====================================================== -->
+<section class="panel" id="panel6" style="--c1:#2f6fb8; --c2:#1f4d85; --tint:#e8f1fa;">
+  <div class="banner">
+    <div class="exp-no">Experiment 06</div>
+    <h2>Polygon Inheritance — Parent &amp; Child Classes</h2>
+    <p>One <b>abstract parent</b> (Polygon) makes a promise: "every shape will have an area() and a perimeter()." Three children — Triangle, Rectangle, Pentagon — <b>inherit</b> that promise and each fulfils it with its <b>own formula</b>.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      👨‍👧‍👦 <b>Inheritance = a family of classes.</b> <span class="keyword">Polygon</span> is the parent. It is <b>abstract</b> — like the word "vehicle": you cannot park "a vehicle", only a car or a bike. So you can never create a plain Polygon object. You create its <b>children</b>: Triangle, Rectangle (Quadrilateral), Pentagon.
+    </div>
+    <div class="story">
+      📜 <b>The parent makes a promise; the children keep it.</b> Polygon declares two <b>abstract methods</b> — <span class="keyword">area()</span> and <span class="keyword">perimeter()</span> — but gives no formula. Each child <b>must</b> provide its own version: the triangle uses Heron's formula, the rectangle uses length × width, the pentagon uses its special formula. Same method names, different formulas — this is <span class="keyword">polymorphism</span>.
+    </div>
+    <h4>Why is this useful?</h4>
+    <ol class="steps">
+      <li>You can treat <b>every shape the same way</b>: just call <span class="keyword">shape.area()</span> — Python automatically runs the correct child's formula.</li>
+      <li>Adding a new shape (Hexagon?) later needs <b>no change</b> to old code — just one new child class.</li>
+      <li>The abstract parent <b>forces</b> every child to provide area() and perimeter() — forgetting one gives an error. The blueprint protects you!</li>
+    </ol>
+  </div>
+
+  <!-- POLYGON VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>📐 The Polygon family in action</h3>
+
+    <div class="modes" id="pg-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="pg-user">
+      <div>
+        <label>Choose a shape</label>
+        <select id="pg-shape" style="font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px; border:1.5px solid #cdbfa8;">
+          <option value="tri">Triangle</option>
+          <option value="rect" selected>Rectangle</option>
+          <option value="pent">Pentagon</option>
+        </select>
+      </div>
+      <div id="pg-in1w"><label id="pg-l1">Length</label><input id="pg-in1" class="small" value="4"></div>
+      <div id="pg-in2w"><label id="pg-l2">Width</label><input id="pg-in2" class="small" value="6"></div>
+      <div id="pg-in3w" style="display:none"><label id="pg-l3">Side c</label><input id="pg-in3" class="small" value="5"></div>
+      <button class="go" id="pg-go">Run on my shape ▶</button>
+      <div class="err" id="pg-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="treebox" id="pg-tree"></div>
+      <div class="polystage">
+        <div class="shapebox" id="pg-draw"></div>
+        <div id="pg-card"></div>
+      </div>
+      <div class="status" id="pg-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="pg-play">▶ Play</button>
+      <button id="pg-step" class="alt">Step ›</button>
+      <button id="pg-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#2f6fb8"></span> Active class in the family tree</span>
+      <span><span class="dot" style="background:#ffd86b"></span> Value being calculated</span>
+      <span><span class="dot" style="background:#fff; border-color:#9bb7d8"></span> Abstract parent (cannot be created)</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Remember</span>
+    <h3>One promise, three formulas</h3>
+    <table class="cmp">
+      <tr><th>Class</th><th>perimeter()</th><th>area()</th></tr>
+      <tr><td>Polygon (abstract)</td><td>promised only — no formula</td><td>promised only — no formula</td></tr>
+      <tr><td>Triangle(a, b, c)</td><td>a + b + c</td><td>Heron: √( s(s−a)(s−b)(s−c) ), where s = perimeter ÷ 2</td></tr>
+      <tr><td>Rectangle(l, w)</td><td>2 × (l + w)</td><td>l × w</td></tr>
+      <tr><td>Pentagon(s)</td><td>5 × s</td><td>¼ × √( 5(5+2√5) ) × s² ≈ 1.7205 × s²</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 7 — OVERLOADING & OVERRIDING                        -->
+<!-- ====================================================== -->
+<section class="panel" id="panel7" style="--c1:#b8862f; --c2:#8a621d; --tint:#faf3e2;">
+  <div class="banner">
+    <div class="exp-no">Experiment 07</div>
+    <h2>Method Overloading &amp; Method Overriding</h2>
+    <p>Two ideas with similar names but very different jobs. <b>Overloading</b>: one method, flexible number of inputs. <b>Overriding</b>: a child class replaces the parent's method with its own version.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🧮 <b>Overloading = one flexible machine.</b> Imagine an adding machine: drop in 2 balls, it adds 2. Drop in 4 balls, it adds 4. Drop in nothing — answer 0. <b>One method named</b> <span class="keyword">add()</span> handles all cases. In Python, this is done with <span class="keyword">flexible arguments</span> — the method collects however many values you give it.
+    </div>
+    <div class="story">
+      🐶 <b>Overriding = the child speaks in its own voice.</b> The parent class <span class="keyword">Animal</span> has a method <span class="keyword">speak()</span> that returns "Some sound". The child <span class="keyword">Dog</span> writes its <b>own</b> speak() that returns "Woof!" — this <b>replaces</b> (overrides) the parent's version. Ask any animal to speak() and Python automatically runs the <b>correct</b> version. Same question, different answers!
+    </div>
+    <h4>The one-line difference</h4>
+    <ol class="steps">
+      <li><span class="keyword">Overloading</span> → same method name, <b>different number of inputs</b>, inside the <b>same</b> class.</li>
+      <li><span class="keyword">Overriding</span> → same method name and inputs, but the <b>child class</b> gives a <b>new body</b>, replacing the parent's.</li>
+      <li>Overriding in action through a common parent is called <span class="keyword">runtime polymorphism</span> — Python decides which version to run only when the program runs.</li>
+    </ol>
+  </div>
+
+  <!-- OVERLOADING VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① Overloading — the add() machine eats any number of balls</h3>
+
+    <div class="modes" id="ov-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="ov-user">
+      <div>
+        <label>Your numbers to add (comma separated, max 8 — empty is allowed!)</label>
+        <input id="ov-arr" placeholder="e.g. 4, 9, 1, 6" value="4, 9, 1, 6">
+      </div>
+      <button class="go" id="ov-go">Feed the machine ▶</button>
+      <div class="err" id="ov-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="ovstage">
+        <div class="calltitle" id="ov-call"></div>
+        <div class="ballrow" id="ov-balls"></div>
+        <div class="machine">
+          <div class="slot"></div>
+          <div class="mlabel">ADD() MACHINE</div>
+          <div class="mdisplay" id="ov-disp">—</div>
+        </div>
+      </div>
+      <div class="status" id="ov-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="ov-play">▶ Play</button>
+      <button id="ov-step" class="alt">Step ›</button>
+      <button id="ov-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#d8a64a"></span> Argument ball</span>
+      <span><span class="dot" style="background:#1c1708"></span> Machine display (running total)</span>
+    </div>
+  </div>
+
+  <!-- OVERRIDING VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② Overriding — same question, each animal answers its own way</h3>
+
+    <div class="modes" id="orr-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="orr-user">
+      <div>
+        <label>Your animal's name</label>
+        <input id="orr-name" class="small" style="width:130px" placeholder="e.g. Lion" value="Lion">
+      </div>
+      <div>
+        <label>What does it say?</label>
+        <input id="orr-sound" class="small" style="width:130px" placeholder="e.g. Roar!" value="Roar!">
+      </div>
+      <button class="go" id="orr-go">Create my animal &amp; run ▶</button>
+      <div class="err" id="orr-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="petrow" id="orr-row"></div>
+      <div class="status" id="orr-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="orr-play">▶ Play</button>
+      <button id="orr-step" class="alt">Step ›</button>
+      <button id="orr-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#fff; border-color:#b8862f"></span> speak() being called</span>
+      <span><span class="dot" style="background:#fff"></span> Speech bubble = the returned answer</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Overloading vs Overriding — don't mix them up!</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Overloading</th><th>Overriding</th></tr>
+      <tr><td>Where?</td><td>Inside ONE class</td><td>Between PARENT and CHILD classes</td></tr>
+      <tr><td>What is same?</td><td>Method name</td><td>Method name AND inputs</td></tr>
+      <tr><td>What is different?</td><td>Number of inputs</td><td>The body — the child rewrites it</td></tr>
+      <tr><td>Python's way</td><td>Flexible arguments (collect them all)</td><td>Child simply re-defines the method</td></tr>
+      <tr><td>Memory trick</td><td>"over-LOAD" → load more inputs</td><td>"over-RIDE" → ride over the parent's version</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 8 — COMPREHENSIONS                                  -->
+<!-- ====================================================== -->
+<section class="panel" id="panel8" style="--c1:#0e8a8a; --c2:#0a6363; --tint:#e3f5f5;">
+  <div class="banner">
+    <div class="exp-no">Experiment 08</div>
+    <h2>Comprehensions — Build Collections in One Line</h2>
+    <p>A comprehension is a tiny <b>factory recipe</b>: take each value → keep it (or reject it) → transform it → drop it into a container. List, dict, set or generator — same recipe, different container.</p>
+  </div>
+
+  <!-- EXPLANATION -->
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🏭 <b>Think of a small factory line.</b> Raw values move on a belt. First a <span class="keyword">filter gate</span> checks each one ("are you even?") — the failed ones are thrown away. The survivors enter a <span class="keyword">transform machine</span> ("square yourself!"). The finished pieces fall into a <span class="keyword">container</span>. The whole factory is written in one short line of Python.
+    </div>
+    <div class="story">
+      📦 <b>The container decides the behaviour:</b>
+      a <span class="keyword">list [ ]</span> keeps everything in order, duplicates allowed;
+      a <span class="keyword">dict { : }</span> stores key→value pairs, keys must be unique;
+      a <span class="keyword">set { }</span> keeps only <b>unique</b> values and bounces duplicates away;
+      a <span class="keyword">generator ( )</span> is the lazy one — it builds <b>nothing</b> until you ask!
+    </div>
+    <h4>Why do programmers love them?</h4>
+    <ol class="steps">
+      <li>One readable line replaces a 4-line loop — <span class="keyword">shorter and clearer</span>.</li>
+      <li>The pattern is always: <span class="keyword">transform — for each value — condition</span>.</li>
+      <li>Generators save memory: a million squares take <b>no space</b> until you ask for them one by one.</li>
+    </ol>
+  </div>
+
+  <!-- FACTORY VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>① The comprehension factory — list, dict &amp; set</h3>
+
+    <div class="modes" id="cp-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="cp-user">
+      <div>
+        <label>Your numbers (comma separated, max 8)</label>
+        <input id="cp-arr" placeholder="e.g. 1, 2, 2, 3, 5" value="1, 2, 2, 3, 5">
+      </div>
+      <div>
+        <label>Container</label>
+        <select id="cp-type" style="font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px; border:1.5px solid #cdbfa8;">
+          <option value="list" selected>list [ ]</option>
+          <option value="dict">dict { : }</option>
+          <option value="set">set { }</option>
+        </select>
+      </div>
+      <div>
+        <label>Filter gate</label>
+        <select id="cp-cond" style="font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px; border:1.5px solid #cdbfa8;">
+          <option value="all" selected>no filter — take all</option>
+          <option value="even">keep only even</option>
+          <option value="odd">keep only odd</option>
+        </select>
+      </div>
+      <button class="go" id="cp-go">Start the factory ▶</button>
+      <div class="err" id="cp-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="factory">
+        <div class="fstage"><div class="flbl">numbers in</div><div class="ftray" id="cp-in"></div></div>
+        <div class="farrow">→</div>
+        <div class="fstage" id="cp-gatewrap"><div class="flbl" id="cp-gatelbl">filter</div><div class="fgate" id="cp-gate"><div class="door" id="cp-door">?</div></div></div>
+        <div class="farrow" id="cp-ar2">→</div>
+        <div class="fstage"><div class="flbl">transform</div><div class="fmach">x → x²</div></div>
+        <div class="farrow">→</div>
+        <div class="fstage"><div class="flbl" id="cp-outlbl">output</div><div class="fout" id="cp-out"></div></div>
+      </div>
+      <div class="status" id="cp-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="cp-play">▶ Play</button>
+      <button id="cp-step" class="alt">Step ›</button>
+      <button id="cp-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#0e8a8a"></span> Value on the belt now</span>
+      <span><span class="dot" style="background:#e85d5d"></span> Rejected by the gate / duplicate</span>
+      <span><span class="dot" style="background:#c9f0d8"></span> Gate open (passed)</span>
+    </div>
+  </div>
+
+  <!-- GENERATOR VISUAL -->
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>② The generator — a factory that sleeps until you ask 💤</h3>
+
+    <div class="modes" id="gn-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="gn-user">
+      <div>
+        <label>Your numbers (comma separated, max 8)</label>
+        <input id="gn-arr" placeholder="e.g. 2, 4, 6" value="2, 4, 6">
+      </div>
+      <button class="go" id="gn-make">Create my generator ▶</button>
+      <div class="err" id="gn-err"></div>
+    </div>
+
+    <div class="livebtns" id="gn-live">
+      <button id="gn-next">▶ next( )</button>
+      <button id="gn-rest" class="alt2">📦 Collect the rest</button>
+      <button id="gn-again" class="alt2">↺ New generator</button>
+    </div>
+
+    <div class="stage">
+      <div class="factory">
+        <div class="fstage"><div class="flbl">belt (x → x²) <span class="zz" id="gn-zz">💤</span></div><div class="ftray" id="gn-in"></div></div>
+        <div class="farrow">→</div>
+        <div class="fstage"><div class="flbl">produced so far</div><div class="fout" id="gn-out"></div></div>
+      </div>
+      <div class="status" id="gn-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="gn-player">
+      <button id="gn-play">▶ Play</button>
+      <button id="gn-step" class="alt">Step ›</button>
+      <button id="gn-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#bbb"></span> Sleeping — not calculated yet</span>
+      <span><span class="dot" style="background:#0e8a8a"></span> Woken by next( )</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Four containers, one recipe</h3>
+    <table class="cmp">
+      <tr><th>Container</th><th>Brackets</th><th>Duplicates?</th><th>Order kept?</th><th>Special power</th></tr>
+      <tr><td>List</td><td>[ ]</td><td>Allowed</td><td>Yes</td><td>The everyday workhorse</td></tr>
+      <tr><td>Dict</td><td>{ key : value }</td><td>Keys unique</td><td>Yes</td><td>Instant lookup by key</td></tr>
+      <tr><td>Set</td><td>{ }</td><td>Never — auto-removed</td><td>No</td><td>Built-in duplicate remover</td></tr>
+      <tr><td>Generator</td><td>( )</td><td>Allowed</td><td>Yes</td><td>Lazy — zero memory until asked</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 9 — COMBINATIONS                                    -->
+<!-- ====================================================== -->
+<section class="panel" id="panel9" style="--c1:#7a8a1e; --c2:#5a6614; --tint:#f2f5e0;">
+  <div class="banner">
+    <div class="exp-no">Experiment 09</div>
+    <h2>Combinations — Choosing Without Caring About Order</h2>
+    <p>How many ways can you pick a <b>team of 2</b> from 4 friends? In a combination, <b>{Ravi, Sita}</b> and <b>{Sita, Ravi}</b> are the <b>same team</b> — order does not matter.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🏏 <b>Combination = picking a team.</b> Choosing 2 players from {A, B, C, D}: the teams are AB, AC, AD, BC, BD, CD — exactly <b>6</b>. AB and BA are the <b>same team</b>, so we count it once. (If order DID matter — like 1st and 2nd prize — that would be a <span class="keyword">permutation</span>, a different thing!)
+    </div>
+    <div class="story">
+      🔢 <b>The counting shortcut:</b> <span class="keyword">C(n, r) = n! ÷ ( r! × (n−r)! )</span>. For 4 friends choose 2: C(4,2) = 24 ÷ (2 × 2) = <b>6</b>. Python's <span class="keyword">itertools</span> library can list them all for you — and below, you can watch it happen.
+    </div>
+    <h4>How the listing works (the pattern to notice)</h4>
+    <ol class="steps">
+      <li>Combinations come out in <span class="keyword">dictionary order</span>: first everything starting with the 1st item, then the 2nd…</li>
+      <li>Inside each combination, items keep their <span class="keyword">original order</span> — that is how duplicates like BA are avoided.</li>
+      <li>The total always equals the formula <span class="keyword">C(n, r)</span> — count them and check!</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>🤝 Picking all possible teams</h3>
+
+    <div class="modes" id="cb-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="cb-user">
+      <div>
+        <label>Your items (comma separated, max 7 — names or numbers)</label>
+        <input id="cb-arr" placeholder="e.g. Ravi, Sita, Arun, Mary" value="Ravi, Sita, Arun, Mary">
+      </div>
+      <div>
+        <label>Team size r</label>
+        <input id="cb-r" class="small" value="2">
+      </div>
+      <button class="go" id="cb-go">List all teams ▶</button>
+      <div class="err" id="cb-err"></div>
+    </div>
+
+    <div class="stage">
+      <div class="fstage"><div class="flbl">choose from</div><div class="ftray" id="cb-in" style="max-width:520px; margin:0 auto;"></div></div>
+      <div class="combout" id="cb-out"></div>
+      <div class="ccount" id="cb-count"></div>
+      <div class="status" id="cb-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="cb-play">▶ Play</button>
+      <button id="cb-step" class="alt">Step ›</button>
+      <button id="cb-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#7a8a1e"></span> Items in the current team</span>
+      <span><span class="dot" style="background:#fff; border-color:#7a8a1e"></span> A finished team in the output</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">Remember</span>
+    <h3>Quick counting table — C(n, r)</h3>
+    <table class="cmp">
+      <tr><th>Pick r from n</th><th>Formula working</th><th>Total teams</th></tr>
+      <tr><td>2 from 4</td><td>4! ÷ (2! × 2!) = 24 ÷ 4</td><td>6</td></tr>
+      <tr><td>2 from 9</td><td>9! ÷ (2! × 7!) = (9 × 8) ÷ 2</td><td>36</td></tr>
+      <tr><td>3 from 5</td><td>5! ÷ (3! × 2!) = 120 ÷ 12</td><td>10</td></tr>
+      <tr><td>n from n</td><td>everyone is picked — only one way</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 10 — SINGLY LINKED LIST                             -->
+<!-- ====================================================== -->
+<section class="panel" id="panel10" style="--c1:#cf5b2e; --c2:#a04220; --tint:#fbece4;">
+  <div class="banner">
+    <div class="exp-no">Experiment 10</div>
+    <h2>Singly Linked List — A Chain of Nodes</h2>
+    <p>Not all lists live in one block of memory. A linked list is a <b>treasure hunt</b>: each node holds a value <b>and the address of the next node</b>. To reach anything, you must follow the chain from the head.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🚂 <b>Think of a train.</b> Each coach (node) carries passengers (<span class="keyword">data</span>) and a coupling to the <b>next</b> coach (<span class="keyword">next pointer</span>). The engine is the <span class="keyword">head</span>. The last coach's coupling connects to nothing — <span class="keyword">None</span>. You cannot jump to coach 5 directly; you must walk through coaches 1, 2, 3, 4 first.
+    </div>
+    <div class="story">
+      🔗 <b>Why is this useful?</b> Inserting at the front is <b>instant</b> — just couple a new coach before the engine. No shifting of elements like in a normal Python list! The price: searching is slow, because you must walk node by node.
+    </div>
+    <h4>The four famous operations</h4>
+    <ol class="steps">
+      <li><span class="keyword">Insert at front</span> — new node points to the old head; head moves to the new node. Instant!</li>
+      <li><span class="keyword">Insert at end</span> — walk to the last node, then attach the new node after it.</li>
+      <li><span class="keyword">Delete a value</span> — walk to it, then make the previous node's pointer <b>bypass</b> it. The chain heals itself.</li>
+      <li><span class="keyword">Search</span> — walk from the head comparing each value; report the position or "not found".</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>🚂 The chain in action</h3>
+
+    <div class="modes" id="sl-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="livebtns" id="sl-live">
+      <input id="sl-val" placeholder="value e.g. 30" value="30">
+      <button id="sl-if">⬅ Insert front</button>
+      <button id="sl-ie">Insert end ➡</button>
+      <button id="sl-del" class="alt2">✂ Delete value</button>
+      <button id="sl-srch" class="alt2">🔍 Search</button>
+      <button id="sl-clear" class="alt2">🗑 Clear</button>
+    </div>
+
+    <div class="stage">
+      <div class="llrow centered" id="sl-row"></div>
+      <div class="status" id="sl-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="sl-player">
+      <button id="sl-play">▶ Play</button>
+      <button id="sl-step" class="alt">Step ›</button>
+      <button id="sl-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#fff; border-color:#f2a541"></span> Walking here now</span>
+      <span><span class="dot" style="background:#c9f0d8"></span> Found</span>
+      <span><span class="dot" style="background:#fff; opacity:.4"></span> Being deleted (bypassed)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Linked list vs normal Python list</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Linked list</th><th>Normal list (array)</th></tr>
+      <tr><td>Insert at front</td><td>Instant — re-point the head</td><td>Slow — every element shifts right</td></tr>
+      <tr><td>Reach the 100th item</td><td>Walk through 100 nodes</td><td>Instant jump by index</td></tr>
+      <tr><td>Memory</td><td>Nodes scattered anywhere, linked by pointers</td><td>One continuous block</td></tr>
+      <tr><td>Grows</td><td>One node at a time, freely</td><td>May need to copy everything to a bigger block</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 11 — DOUBLY LINKED LIST                             -->
+<!-- ====================================================== -->
+<section class="panel" id="panel11" style="--c1:#3e7cb8; --c2:#2a5a8a; --tint:#e9f2fa;">
+  <div class="banner">
+    <div class="exp-no">Experiment 11</div>
+    <h2>Doubly Linked List — A Chain You Can Walk Both Ways</h2>
+    <p>Upgrade the train: every coach now has <b>two couplings</b> — one to the next coach and one to the <b>previous</b> coach. Now you can walk forward from the head <b>or backward from the tail</b>.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      ↔️ <b>Each node has TWO pointers:</b> <span class="keyword">prev</span> (to the node behind) and <span class="keyword">next</span> (to the node ahead). The list keeps two bookmarks: <span class="keyword">head</span> (first node) and <span class="keyword">tail</span> (last node) — so inserting at the end is now <b>instant</b>, no walking needed!
+    </div>
+    <div class="story">
+      ✂️ <b>Deleting needs double surgery.</b> To remove a node, you must rewire <b>both</b> sides: the previous node's <span class="keyword">next</span> jumps over it, AND the next node's <span class="keyword">prev</span> jumps back over it. Special cases: deleting the <b>head</b> moves the head bookmark; deleting the <b>tail</b> moves the tail bookmark. Watch Example B carefully!
+    </div>
+    <h4>Where do you meet doubly linked lists daily?</h4>
+    <ol class="steps">
+      <li>The browser's <span class="keyword">Back / Forward</span> buttons — you walk your history in both directions.</li>
+      <li>A music player's <span class="keyword">Previous / Next</span> song buttons.</li>
+      <li>The price of this power: each node spends a little <b>extra memory</b> for the second pointer.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>↔️ The two-way chain in action</h3>
+
+    <div class="modes" id="dl-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="livebtns" id="dl-live">
+      <input id="dl-val" placeholder="value e.g. 30" value="30">
+      <button id="dl-if">⬅ Insert front</button>
+      <button id="dl-ie">Insert end ➡</button>
+      <button id="dl-del" class="alt2">✂ Delete value</button>
+      <button id="dl-fwd" class="alt2">→ Walk forward</button>
+      <button id="dl-bwd" class="alt2">← Walk backward</button>
+      <button id="dl-clear" class="alt2">🗑 Clear</button>
+    </div>
+
+    <div class="stage">
+      <div class="llrow centered" id="dl-row"></div>
+      <div class="seqout" id="dl-seq"></div>
+      <div class="status" id="dl-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player" id="dl-player">
+      <button id="dl-play">▶ Play</button>
+      <button id="dl-step" class="alt">Step ›</button>
+      <button id="dl-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#fff; border-color:#f2a541"></span> Walking here now</span>
+      <span><span class="dot" style="background:#fff; opacity:.4"></span> Being deleted (both links rewired)</span>
+      <span><span class="dot" style="background:#3e7cb8"></span> ⇄ means prev + next links</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">Compare</span>
+    <h3>Singly vs Doubly — what did the second pointer buy us?</h3>
+    <table class="cmp">
+      <tr><th>Point</th><th>Singly linked</th><th>Doubly linked</th></tr>
+      <tr><td>Pointers per node</td><td>1 (next)</td><td>2 (prev + next)</td></tr>
+      <tr><td>Walk backward?</td><td>Impossible</td><td>Yes — start from tail</td></tr>
+      <tr><td>Insert at end</td><td>Walk the whole chain first</td><td>Instant — tail bookmark</td></tr>
+      <tr><td>Delete a node</td><td>Rewire 1 link</td><td>Rewire 2 links (both sides)</td></tr>
+      <tr><td>Memory per node</td><td>Less</td><td>A little more</td></tr>
+    </table>
+  </div>
+</section>
+<!-- ====================================================== -->
+<!-- TAB 12 — BINARY SEARCH TREE                             -->
+<!-- ====================================================== -->
+<section class="panel" id="panel12" style="--c1:#2f8a4e; --c2:#1f6338; --tint:#e7f5ec;">
+  <div class="banner">
+    <div class="exp-no">Experiment 12</div>
+    <h2>Binary Search Tree — Sorted by Shape</h2>
+    <p>The grand finale. A tree where every node follows ONE golden rule: <b>smaller values go left, bigger values go right</b>. That single rule makes searching as fast as binary search — and walking the tree in-order gives a sorted list for free!</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Understand first</span>
+    <h3>The idea, in plain words</h3>
+    <div class="story">
+      🌳 <b>The golden rule:</b> at EVERY node — values <b>smaller</b> than it live in its <b>left</b> subtree, values <b>bigger</b> live in its <b>right</b> subtree. To insert or search, you never scan everything: you just ask "smaller or bigger?" at each node and walk down one branch. Each question <b>throws away half the tree</b> — exactly like binary search from Experiment 1!
+    </div>
+    <div class="story">
+      🚶 <b>Three ways to walk a tree (traversals):</b>
+      <span class="keyword">Inorder</span> (Left → Node → Right) visits values in <b>sorted order</b> — magic!
+      <span class="keyword">Preorder</span> (Node → Left → Right) visits the root first — good for copying a tree.
+      <span class="keyword">Postorder</span> (Left → Right → Node) visits the root last — good for deleting a tree safely.
+    </div>
+    <h4>Why trees matter</h4>
+    <ol class="steps">
+      <li>Searching 1,000 values needs about <span class="keyword">10 questions</span> in a balanced BST — not 1,000 checks.</li>
+      <li>Databases and file systems use tree shapes for instant lookups.</li>
+      <li>Memory trick: <span class="keyword">IN-order = values IN order</span> (sorted).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">Watch it work</span>
+    <h3>🌳 Growing, searching and walking the tree</h3>
+
+    <div class="modes" id="bt-modes">
+      <button data-m="A" class="sel">Example A</button>
+      <button data-m="B">Example B</button>
+      <button data-m="U">✏️ Your Input</button>
+    </div>
+
+    <div class="userbox" id="bt-user">
+      <div>
+        <label>Your numbers to insert (comma separated, max 9, no repeats)</label>
+        <input id="bt-arr" placeholder="e.g. 40, 20, 60, 10, 30" value="40, 20, 60, 10, 30">
+      </div>
+      <div>
+        <label>Then do</label>
+        <select id="bt-act" style="font-family:inherit; font-size:14px; padding:8px 10px; border-radius:8px; border:1.5px solid #cdbfa8;">
+          <option value="in" selected>inorder walk (sorted!)</option>
+          <option value="pre">preorder walk</option>
+          <option value="post">postorder walk</option>
+          <option value="search">search a value</option>
+        </select>
+      </div>
+      <div id="bt-tgtw" style="display:none">
+        <label>Value to search</label>
+        <input id="bt-tgt" class="small" value="30">
+      </div>
+      <button class="go" id="bt-go">Grow my tree ▶</button>
+      <div class="err" id="bt-err"></div>
+    </div>
+
+    <div class="stage">
+      <div id="bt-draw" style="overflow-x:auto; text-align:center; min-height:200px; padding-top:6px;"></div>
+      <div class="seqout" id="bt-seq"></div>
+      <div class="status" id="bt-status">Press ▶ Play or › Step to begin.</div>
+    </div>
+
+    <div class="player">
+      <button id="bt-play">▶ Play</button>
+      <button id="bt-step" class="alt">Step ›</button>
+      <button id="bt-reset" class="alt">↺ Reset</button>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#f2a541"></span> On the comparison path</span>
+      <span><span class="dot" style="background:#2f8a4e"></span> Current node / just inserted</span>
+      <span><span class="dot" style="background:#c9f0d8"></span> Visited / found</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">Remember</span>
+    <h3>The three walks on the same tree (50, 30, 70, 20, 40, 60, 80)</h3>
+    <table class="cmp">
+      <tr><th>Traversal</th><th>Rule</th><th>Result</th><th>Famous for</th></tr>
+      <tr><td>Inorder</td><td>Left → Node → Right</td><td>20, 30, 40, 50, 60, 70, 80</td><td>Sorted output!</td></tr>
+      <tr><td>Preorder</td><td>Node → Left → Right</td><td>50, 30, 20, 40, 70, 60, 80</td><td>Copying / saving a tree</td></tr>
+      <tr><td>Postorder</td><td>Left → Right → Node</td><td>20, 40, 30, 60, 80, 70, 50</td><td>Safely deleting a tree</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>Data Structures using Python · Visual Lab Manual · Prepared by Akula Mallaiah · SRGEC, Gudlavalleru</footer>
+
+<script>
+/* ================= TAB SYSTEM ================= */
+const TABS = [
+  {n:1,  ico:"🔍", t:"Searching",            c:"#e07b39"},
+  {n:2,  ico:"🫧", t:"Bubble & Selection",   c:"#2e7d6e"},
+  {n:3,  ico:"🪄", t:"Merge & Quick",        c:"#6a4fb6"},
+  {n:4,  ico:"🍽️", t:"Stacks & Queues",      c:"#c2407a"},
+  {n:5,  ico:"🌸", t:"Flower Class",         c:"#d9486f"},
+  {n:6,  ico:"📐", t:"Polygon Family",       c:"#2f6fb8"},
+  {n:7,  ico:"🧮", t:"Overload & Override",  c:"#b8862f"},
+  {n:8,  ico:"🏭", t:"Comprehensions",       c:"#0e8a8a"},
+  {n:9,  ico:"🤝", t:"Combinations",         c:"#7a8a1e"},
+  {n:10, ico:"🚂", t:"Singly Linked List",   c:"#cf5b2e"},
+  {n:11, ico:"↔️", t:"Doubly Linked List",   c:"#3e7cb8"},
+  {n:12, ico:"🌳", t:"Search Tree",          c:"#2f8a4e"},
+];
+const bar = document.getElementById('tabbar');
+TABS.forEach(tb=>{
+  const b=document.createElement('button');
+  b.style.setProperty('--tabc',tb.c);
+  b.innerHTML='<span class="tico">'+tb.ico+'</span>'
+    +'<span class="tnum">EXP '+String(tb.n).padStart(2,'0')+'</span>'
+    +'<span class="tname">'+tb.t+'</span>';
+  b.title='Experiment '+tb.n+' — '+tb.t;
+  b.onclick=()=>showTab(tb.n);
+  b.id='tabbtn'+tb.n;
+  bar.appendChild(b);
+});
+function showTab(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel'+n).classList.add('show');
+  document.getElementById('tabbtn'+n).classList.add('active');
+  window.scrollTo({top:0});
+}
+showTab(1);
+
+/* ================= GENERIC STEP PLAYER ================= */
+function makePlayer(opts){
+  // opts: rowEl, statusEl, playBtn, stepBtn, resetBtn, buildSteps(data)->steps[], render(stepIndex,steps,data), speed
+  let data=null, steps=[], pos=-1, timer=null;
+  function stop(){ if(timer){clearInterval(timer); timer=null; opts.playBtn.textContent="▶ Play";} }
+  function load(d){ stop(); data=d; steps=opts.buildSteps(d); pos=-1; opts.render(pos,steps,data); }
+  function step(){
+    if(pos>=steps.length-1){ stop(); return; }
+    pos++; opts.render(pos,steps,data);
+    if(pos>=steps.length-1) stop();
+  }
+  opts.stepBtn.onclick=()=>{ stop(); step(); };
+  opts.playBtn.onclick=()=>{
+    if(timer){ stop(); return; }
+    if(pos>=steps.length-1){ pos=-1; opts.render(pos,steps,data); }
+    opts.playBtn.textContent="⏸ Pause";
+    timer=setInterval(step, opts.speed||1500);
+  };
+  opts.resetBtn.onclick=()=>{ stop(); pos=-1; opts.render(pos,steps,data); };
+  return {load};
+}
+
+function parseNums(str, maxN, errEl){
+  errEl.style.display='none';
+  const parts = str.split(/[,\s]+/).filter(x=>x.length);
+  if(parts.length===0){ errEl.textContent="Please type at least one number."; errEl.style.display='block'; return null; }
+  if(parts.length>maxN){ errEl.textContent="Maximum "+maxN+" numbers please (so the boxes fit nicely)."; errEl.style.display='block'; return null; }
+  const nums=[];
+  for(const p of parts){
+    const v=Number(p);
+    if(!Number.isFinite(v)){ errEl.textContent='"'+p+'" is not a number.'; errEl.style.display='block'; return null; }
+    nums.push(v);
+  }
+  return nums;
+}
+function parseOne(str, errEl){
+  const v=Number(str.trim());
+  if(str.trim()===''||!Number.isFinite(v)){ errEl.textContent="Please type one target number to search."; errEl.style.display='block'; return null; }
+  return v;
+}
+function setupModes(modesEl, userEl, onMode){
+  modesEl.querySelectorAll('button').forEach(btn=>{
+    btn.onclick=()=>{
+      modesEl.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      userEl.classList.toggle('show', btn.dataset.m==='U');
+      onMode(btn.dataset.m);
+    };
+  });
+}
+
+/* ================= TAB 1 · LINEAR SEARCH ================= */
+(function(){
+  const row=document.getElementById('ls-row'),
+        status=document.getElementById('ls-status'),
+        tshow=document.getElementById('ls-tshow');
+  const EX = {
+    A:{arr:[11,23,8,42,4,16,15,7], target:16},
+    B:{arr:[34,9,27,3,51,12], target:60}   /* not-found example */
+  };
+  function buildSteps(d){
+    const s=[];
+    for(let i=0;i<d.arr.length;i++){
+      s.push({t:'check', i});
+      if(d.arr[i]===d.target){ s.push({t:'found', i}); return s; }
+      s.push({t:'miss', i});
+    }
+    s.push({t:'nf'});
+    return s;
+  }
+  function render(pos,steps,d){
+    tshow.textContent=d.target;
+    row.innerHTML='';
+    // compute state after applying steps[0..pos]
+    const state=d.arr.map(()=>'');
+    let msg='Press ▶ Play or › Step to begin.', foundAt=-1, nf=false, checking=-1;
+    for(let k=0;k<=pos;k++){
+      const st=steps[k];
+      if(st.t==='check'){ checking=st.i; msg='Checking index '+st.i+' → value '+d.arr[st.i]+' … is it '+d.target+'?'; }
+      if(st.t==='miss'){ state[st.i]='done'; checking=-1; msg='Index '+st.i+' ('+d.arr[st.i]+') is not '+d.target+'. Move right →'; }
+      if(st.t==='found'){ foundAt=st.i; checking=-1; }
+      if(st.t==='nf'){ nf=true; checking=-1; }
+    }
+    d.arr.forEach((v,i)=>{
+      const c=document.createElement('div');
+      c.className='cell '+(i===foundAt?'found':(i===checking?'checking':state[i]));
+      c.innerHTML=v+'<span class="idx">'+i+'</span>';
+      row.appendChild(c);
+    });
+    if(foundAt>=0) status.innerHTML='<span class="ok">🎉 Found '+d.target+' at index '+foundAt+'! Linear search returns '+foundAt+'.</span>';
+    else if(nf) status.innerHTML='<span class="no">❌ Reached the end — '+d.target+' is not in the list. Returns −1.</span>';
+    else status.textContent=msg;
+  }
+  const player = makePlayer({
+    rowEl:row, statusEl:status,
+    playBtn:document.getElementById('ls-play'),
+    stepBtn:document.getElementById('ls-step'),
+    resetBtn:document.getElementById('ls-reset'),
+    buildSteps, render, speed:1500
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('ls-modes'), document.getElementById('ls-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('ls-err');
+    const arr=parseNums(document.getElementById('ls-arr').value, 12, err);
+    if(!arr) return;
+    const t=parseOne(document.getElementById('ls-target').value, err);
+    if(t===null) return;
+    player.load({arr, target:t});
+  }
+  document.getElementById('ls-go').onclick=runUser;
+})();
+
+/* ================= TAB 1 · BINARY SEARCH ================= */
+(function(){
+  const row=document.getElementById('bs-row'),
+        status=document.getElementById('bs-status'),
+        tshow=document.getElementById('bs-tshow');
+  const EX = {
+    A:{arr:[4,7,8,11,15,16,23,42], target:23},
+    B:{arr:[2,5,9,13,18,24,31,40,57], target:6}  /* not-found example */
+  };
+  function buildSteps(d){
+    const s=[]; let low=0, high=d.arr.length-1;
+    while(low<=high){
+      const mid=Math.floor((low+high)/2);
+      s.push({t:'look', low, high, mid});
+      if(d.arr[mid]===d.target){ s.push({t:'found', mid, low, high}); return s; }
+      if(d.arr[mid]<d.target){ s.push({t:'right', low:mid+1, high, mid}); low=mid+1; }
+      else { s.push({t:'left', low, high:mid-1, mid}); high=mid-1; }
+    }
+    s.push({t:'nf'});
+    return s;
+  }
+  function render(pos,steps,d){
+    tshow.textContent=d.target;
+    let low=0, high=d.arr.length-1, mid=-1, foundAt=-1, nf=false;
+    let msg='Press ▶ Play or › Step to begin. Low = 0, High = '+(d.arr.length-1)+'.';
+    for(let k=0;k<=pos;k++){
+      const st=steps[k];
+      if(st.t==='look'){ low=st.low; high=st.high; mid=st.mid;
+        msg='Middle = ('+low+'+'+high+')÷2 = '+mid+' → value '+d.arr[mid]+'. Compare with '+d.target+'.'; }
+      if(st.t==='right'){ low=st.low; high=st.high; mid=-1;
+        msg=d.arr[st.mid]+' < '+d.target+' → throw away the LEFT half. Low becomes '+st.low+'.'; }
+      if(st.t==='left'){ low=st.low; high=st.high; mid=-1;
+        msg=d.arr[st.mid]+' > '+d.target+' → throw away the RIGHT half. High becomes '+st.high+'.'; }
+      if(st.t==='found'){ foundAt=st.mid; }
+      if(st.t==='nf'){ nf=true; mid=-1; }
+    }
+    row.innerHTML='';
+    d.arr.forEach((v,i)=>{
+      const c=document.createElement('div');
+      let cls='cell';
+      const alive = (i>=low && i<=high) && !nf;
+      if(i===foundAt) cls+=' found';
+      else if(i===mid && pos>=0) cls+=' checking';
+      else if(!alive && pos>=0) cls+=' dead';
+      else if(pos>=0) cls+=' inrange';
+      c.className=cls;
+      let marks='';
+      if(pos>=0 && !nf && foundAt<0){
+        const mm=[];
+        if(i===low) mm.push('L');
+        if(i===mid) mm.push('M');
+        if(i===high) mm.push('H');
+        if(mm.length) marks='<span class="mark">'+mm.join('·')+'</span>';
+      }
+      c.innerHTML=marks+v+'<span class="idx">'+i+'</span>';
+      row.appendChild(c);
+    });
+    if(foundAt>=0) status.innerHTML='<span class="ok">🎉 Found '+d.target+' at index '+foundAt+'! Binary search returns '+foundAt+'.</span>';
+    else if(nf) status.innerHTML='<span class="no">❌ Low crossed High — '+d.target+' is not in the list. Returns −1.</span>';
+    else status.textContent=msg;
+  }
+  const player = makePlayer({
+    rowEl:row, statusEl:status,
+    playBtn:document.getElementById('bs-play'),
+    stepBtn:document.getElementById('bs-step'),
+    resetBtn:document.getElementById('bs-reset'),
+    buildSteps, render, speed:1850
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('bs-modes'), document.getElementById('bs-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('bs-err');
+    const arr=parseNums(document.getElementById('bs-arr').value, 12, err);
+    if(!arr) return;
+    const t=parseOne(document.getElementById('bs-target').value, err);
+    if(t===null) return;
+    const sorted=[...arr].sort((a,b)=>a-b);
+    player.load({arr:sorted, target:t});
+  }
+  document.getElementById('bs-go').onclick=runUser;
+})();
+
+/* ================= SHARED: BAR RENDERER ================= */
+function drawBars(rowEl, arr, marks){
+  // marks: {cmp:[..], swap:[..], min:i, pink:[..], pivot:i, dim:[..], ok:[..], locked:[..]}
+  const mx=Math.max(...arr.map(Math.abs),1);
+  rowEl.innerHTML='';
+  arr.forEach((v,i)=>{
+    const b=document.createElement('div');
+    let cls='bar';
+    if(marks.locked && marks.locked.includes(i)) cls+=' lockA';
+    if(marks.ok && marks.ok.includes(i)) cls+=' okA';
+    if(marks.min===i) cls+=' minA';
+    if(marks.pink && marks.pink.includes(i)) cls+=' minA';
+    if(marks.cmp && marks.cmp.includes(i)) cls+=' cmpA';
+    if(marks.swap && marks.swap.includes(i)) cls+=' swapA';
+    if(marks.pivot===i) cls+=' pivA';
+    if(marks.dim && marks.dim.includes(i)) cls+=' dimA';
+    b.className=cls;
+    b.style.height=Math.max(16, Math.round(Math.abs(v)/mx*150))+'px';
+    b.innerHTML='<span class="val">'+v+'</span><span class="bidx">'+i+'</span>';
+    rowEl.appendChild(b);
+  });
+}
+
+/* ================= TAB 2 · BUBBLE SORT ================= */
+(function(){
+  const row=document.getElementById('bb-row'),
+        status=document.getElementById('bb-status');
+  const EX = {
+    A:{arr:[5,2,8,1,9,3]},
+    B:{arr:[9,7,5,3,1]}   /* fully reversed — maximum bubbling */
+  };
+  function buildSteps(d){
+    const a=[...d.arr], n=a.length, s=[], locked=[];
+    for(let i=0;i<n-1;i++){
+      for(let j=0;j<n-1-i;j++){
+        s.push({t:'cmp', j, arr:[...a], locked:[...locked],
+          m:'Compare '+a[j]+' and '+a[j+1]+(a[j]>a[j+1]?' → '+a[j]+' is bigger, SWAP!':' → already in order, no swap.')});
+        if(a[j]>a[j+1]){
+          const x=a[j]; a[j]=a[j+1]; a[j+1]=x;
+          s.push({t:'swap', j, arr:[...a], locked:[...locked],
+            m:'Swapped! Now '+a[j]+' is before '+a[j+1]+'.'});
+        }
+      }
+      locked.unshift(n-1-i);
+      s.push({t:'lock', arr:[...a], locked:[...locked],
+        m:'Pass '+(i+1)+' over — '+a[n-1-i]+' has floated to its final place (locked 🔒).'});
+    }
+    locked.unshift(0);
+    s.push({t:'done', arr:[...a], locked:[...locked],
+      m:'🎉 All sorted: [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawBars(row, d.arr, {}); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    const marks={locked:st.locked};
+    if(st.t==='cmp') marks.cmp=[st.j, st.j+1];
+    if(st.t==='swap') marks.swap=[st.j, st.j+1];
+    drawBars(row, st.arr, marks);
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('bb-play'),
+    stepBtn:document.getElementById('bb-step'),
+    resetBtn:document.getElementById('bb-reset'),
+    buildSteps, render, speed:1400
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('bb-modes'), document.getElementById('bb-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('bb-err');
+    const arr=parseNums(document.getElementById('bb-arr').value, 10, err);
+    if(!arr) return;
+    player.load({arr});
+  }
+  document.getElementById('bb-go').onclick=runUser;
+})();
+
+/* ================= TAB 2 · SELECTION SORT ================= */
+(function(){
+  const row=document.getElementById('ss-row'),
+        status=document.getElementById('ss-status');
+  const EX = {
+    A:{arr:[6,3,8,2,7,4]},
+    B:{arr:[5,1,9,4,2,8]}
+  };
+  function buildSteps(d){
+    const a=[...d.arr], n=a.length, s=[], locked=[];
+    for(let i=0;i<n-1;i++){
+      let min=i;
+      s.push({t:'start', min, arr:[...a], locked:[...locked],
+        m:'Round '+(i+1)+': assume '+a[i]+' (index '+i+') is the minimum. Scan the rest →'});
+      for(let j=i+1;j<n;j++){
+        s.push({t:'scan', j, min, arr:[...a], locked:[...locked],
+          m:'Is '+a[j]+' smaller than current minimum '+a[min]+'?'+(a[j]<a[min]?' YES → new minimum!':' No.')});
+        if(a[j]<a[min]){
+          min=j;
+          s.push({t:'newmin', min, arr:[...a], locked:[...locked],
+            m:'New minimum so far: '+a[min]+' (index '+min+').'});
+        }
+      }
+      if(min!==i){
+        const x=a[i]; a[i]=a[min]; a[min]=x;
+        s.push({t:'swap', i, j:min, arr:[...a], locked:[...locked],
+          m:'Swap minimum '+a[i]+' into position '+i+'.'});
+      } else {
+        s.push({t:'noswap', i, arr:[...a], locked:[...locked],
+          m:a[i]+' is already in the right place — no swap needed.'});
+      }
+      locked.push(i);
+      s.push({t:'lock', arr:[...a], locked:[...locked],
+        m:'Position '+i+' is locked 🔒 with '+a[i]+'.'});
+    }
+    locked.push(n-1);
+    s.push({t:'done', arr:[...a], locked:[...locked],
+      m:'🎉 All sorted: [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawBars(row, d.arr, {}); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    const marks={locked:st.locked};
+    if(st.t==='start'||st.t==='newmin') marks.min=st.min;
+    if(st.t==='scan'){ marks.cmp=[st.j]; marks.min=st.min; }
+    if(st.t==='swap') marks.swap=[st.i, st.j];
+    drawBars(row, st.arr, marks);
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('ss-play'),
+    stepBtn:document.getElementById('ss-step'),
+    resetBtn:document.getElementById('ss-reset'),
+    buildSteps, render, speed:1400
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('ss-modes'), document.getElementById('ss-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('ss-err');
+    const arr=parseNums(document.getElementById('ss-arr').value, 10, err);
+    if(!arr) return;
+    player.load({arr});
+  }
+  document.getElementById('ss-go').onclick=runUser;
+})();
+
+/* ================= TAB 3 · MERGE SORT ================= */
+(function(){
+  const row=document.getElementById('ms-row'),
+        status=document.getElementById('ms-status');
+  const EX = {
+    A:{arr:[6,3,9,1,7,4,8]},
+    B:{arr:[38,27,43,3,9,82,10]}
+  };
+  function rng(a,b){ const r=[]; for(let x=a;x<=b;x++) r.push(x); return r; }
+  function buildSteps(d){
+    const a=[...d.arr], s=[];
+    function ms(lo,hi){
+      if(lo>=hi) return;
+      const mid=Math.floor((lo+hi)/2);
+      s.push({t:'split',lo,hi,mid,arr:[...a],
+        m:'Divide: positions '+lo+'–'+hi+' split into LEFT '+lo+'–'+mid+' and RIGHT '+(mid+1)+'–'+hi+'.'});
+      ms(lo,mid); ms(mid+1,hi);
+      const L=a.slice(lo,mid+1), R=a.slice(mid+1,hi+1);
+      let i=0,j=0,k=lo;
+      s.push({t:'mstart',lo,hi,mid,arr:[...a],
+        m:'Merge two sorted pieces: [ '+L.join(', ')+' ] and [ '+R.join(', ')+' ]. Always take the smaller front value.'});
+      while(i<L.length && j<R.length){
+        const take = L[i]<=R[j] ? L[i++] : R[j++];
+        a[k]=take;
+        s.push({t:'write',k,lo,hi,arr:[...a],
+          m:'Smaller front value is '+take+' → place it at position '+k+'.'});
+        k++;
+      }
+      while(i<L.length){ a[k]=L[i++];
+        s.push({t:'write',k,lo,hi,arr:[...a], m:'Right pile is empty → copy '+a[k]+' to position '+k+'.'}); k++; }
+      while(j<R.length){ a[k]=R[j++];
+        s.push({t:'write',k,lo,hi,arr:[...a], m:'Left pile is empty → copy '+a[k]+' to position '+k+'.'}); k++; }
+      s.push({t:'merged',lo,hi,arr:[...a],
+        m:'Positions '+lo+'–'+hi+' are now ONE sorted piece: [ '+a.slice(lo,hi+1).join(', ')+' ].'});
+    }
+    ms(0,a.length-1);
+    s.push({t:'done',arr:[...a], m:'🎉 Everything merged — fully sorted: [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawBars(row, d.arr, {}); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos], n=st.arr.length;
+    const marks={};
+    if(st.t!=='done' && st.lo!==undefined){
+      marks.dim = rng(0,n-1).filter(i=>i<st.lo||i>st.hi);
+    }
+    if(st.t==='split'||st.t==='mstart'){ marks.cmp=rng(st.lo,st.mid); marks.pink=rng(st.mid+1,st.hi); }
+    if(st.t==='write'){ marks.swap=[st.k]; }
+    if(st.t==='merged'){ marks.ok=rng(st.lo,st.hi); }
+    if(st.t==='done'){ marks.ok=rng(0,n-1); }
+    drawBars(row, st.arr, marks);
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('ms-play'),
+    stepBtn:document.getElementById('ms-step'),
+    resetBtn:document.getElementById('ms-reset'),
+    buildSteps, render, speed:1750
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('ms-modes'), document.getElementById('ms-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('ms-err');
+    const arr=parseNums(document.getElementById('ms-arr').value, 10, err);
+    if(!arr) return;
+    player.load({arr});
+  }
+  document.getElementById('ms-go').onclick=runUser;
+})();
+
+/* ================= TAB 3 · QUICK SORT ================= */
+(function(){
+  const row=document.getElementById('qs-row'),
+        status=document.getElementById('qs-status');
+  const EX = {
+    A:{arr:[7,2,9,4,1,8,5]},
+    B:{arr:[10,80,30,90,40,50,70]}
+  };
+  function rng(a,b){ const r=[]; for(let x=a;x<=b;x++) r.push(x); return r; }
+  function buildSteps(d){
+    const a=[...d.arr], s=[], locked=[];
+    function qs(lo,hi){
+      if(lo>hi) return;
+      if(lo===hi){
+        locked.push(lo);
+        s.push({t:'lock1',lo,hi,arr:[...a],locked:[...locked],
+          m:'Only one value ('+a[lo]+') left in this part → already in its place 🔒.'});
+        return;
+      }
+      const pivot=a[hi];
+      s.push({t:'range',lo,hi,arr:[...a],locked:[...locked],
+        m:'Work on positions '+lo+'–'+hi+'. Pivot (leader) = last value = '+pivot+' (gold). Smaller values must go LEFT of it.'});
+      let i=lo;
+      for(let j=lo;j<hi;j++){
+        const sm=a[j]<pivot;
+        s.push({t:'scan',j,i,lo,hi,arr:[...a],locked:[...locked],
+          m:'Is '+a[j]+' smaller than pivot '+pivot+'? '+(sm?'YES → it joins the LEFT group.':'No → it stays for the RIGHT group.')});
+        if(sm){
+          if(i!==j){
+            const x=a[i]; a[i]=a[j]; a[j]=x;
+            s.push({t:'swap',i,j,lo,hi,arr:[...a],locked:[...locked],
+              m:'Swap '+a[i]+' into the left group.'});
+          }
+          i++;
+        }
+      }
+      const x=a[i]; a[i]=a[hi]; a[hi]=x;
+      locked.push(i);
+      s.push({t:'place',p:i,lo,hi,arr:[...a],locked:[...locked],
+        m:'Place pivot '+a[i]+' between the two groups → position '+i+' is its FINAL home 🔒. Now repeat on each group.'});
+      qs(lo,i-1); qs(i+1,hi);
+    }
+    qs(0,a.length-1);
+    s.push({t:'done',arr:[...a],locked:[...locked],
+      m:'🎉 Quick sort finished: [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawBars(row, d.arr, {}); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos], n=st.arr.length;
+    const marks={locked:st.locked};
+    if(st.t!=='done' && st.lo!==undefined){
+      marks.dim = rng(0,n-1).filter(i=>(i<st.lo||i>st.hi) && !st.locked.includes(i));
+    }
+    if(st.t==='range'){ marks.pivot=st.hi; }
+    if(st.t==='scan'){ marks.pivot=st.hi; marks.cmp=[st.j]; }
+    if(st.t==='swap'){ marks.pivot=st.hi; marks.swap=[st.i,st.j]; }
+    if(st.t==='place'){ marks.ok=[st.p]; }
+    drawBars(row, st.arr, marks);
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('qs-play'),
+    stepBtn:document.getElementById('qs-step'),
+    resetBtn:document.getElementById('qs-reset'),
+    buildSteps, render, speed:1650
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('qs-modes'), document.getElementById('qs-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('qs-err');
+    const arr=parseNums(document.getElementById('qs-arr').value, 10, err);
+    if(!arr) return;
+    player.load({arr});
+  }
+  document.getElementById('qs-go').onclick=runUser;
+})();
+
+/* ================= TAB 4 · STACK ================= */
+(function(){
+  const zone=document.getElementById('st-zone'),
+        ghost=document.getElementById('st-ghost'),
+        status=document.getElementById('st-status'),
+        playerDiv=document.getElementById('st-player'),
+        liveDiv=document.getElementById('st-live');
+
+  function draw(state, opts){
+    opts=opts||{};
+    zone.innerHTML='';
+    if(state.length===0){
+      zone.innerHTML='<div class="emptyhint">stack is empty</div>';
+    } else {
+      state.forEach((v,i)=>{
+        const p=document.createElement('div');
+        p.className='plate'+(i===state.length-1 && opts.newTop?' newp':'')+(i===state.length-1 && opts.hlTop?' hl':'');
+        p.innerHTML=v+(i===state.length-1?'<span class="toplbl">TOP →</span>':'');
+        zone.appendChild(p);
+      });
+    }
+    ghost.innerHTML='';
+    if(opts.ghostVal!==undefined){
+      const g=document.createElement('div');
+      g.className='ghostp'; g.textContent=opts.ghostVal;
+      ghost.appendChild(g);
+      setTimeout(()=>{ ghost.innerHTML=''; }, 900);
+    }
+  }
+
+  /* --- scripted examples --- */
+  const EX={
+    A:[['push',10],['push',20],['push',30],['pop'],['peek'],['push',40],['pop']],
+    B:[['push','Maths'],['push','Physics'],['pop'],['pop'],['pop']]  /* last pop → underflow */
+  };
+  function buildSteps(ops){
+    const a=[], s=[];
+    ops.forEach(op=>{
+      if(op[0]==='push'){
+        a.push(op[1]);
+        s.push({t:'push', state:[...a], m:'push('+op[1]+') → '+op[1]+' goes on TOP of the stack.'});
+      }
+      if(op[0]==='pop'){
+        if(a.length===0){
+          s.push({t:'under', state:[], m:'pop() on an EMPTY stack → ⚠️ underflow! Nothing left to remove.'});
+        } else {
+          const v=a.pop();
+          s.push({t:'pop', state:[...a], ghost:v, m:'pop() → '+v+' leaves from the TOP. (Last in, first out!)'});
+        }
+      }
+      if(op[0]==='peek'){
+        if(a.length===0) s.push({t:'under', state:[], m:'peek() on an empty stack → nothing to see.'});
+        else s.push({t:'peek', state:[...a], m:'peek() → just looking: top value is '+a[a.length-1]+'. Nothing is removed.'});
+      }
+    });
+    s.push({t:'done', state:[...a], m:'Sequence finished. Final stack (bottom → top): [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ draw([]); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    draw(st.state, {newTop:st.t==='push', hlTop:st.t==='peek', ghostVal:st.ghost});
+    status.innerHTML = st.t==='under' ? '<span class="no">'+st.m+'</span>'
+                     : st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('st-play'),
+    stepBtn:document.getElementById('st-step'),
+    resetBtn:document.getElementById('st-reset'),
+    buildSteps, render, speed:1750
+  });
+  player.load(EX.A);
+
+  /* --- live playground (Your Input) --- */
+  let live=[];
+  function liveMsg(html, bad){ status.innerHTML = bad?'<span class="no">'+html+'</span>':html; }
+  document.getElementById('st-push').onclick=()=>{
+    const v=document.getElementById('st-val').value.trim();
+    if(!v){ liveMsg('Type a value first, then press Push.', true); return; }
+    if(live.length>=8){ liveMsg('Stack is tall enough (8 plates max here) — pop something first!', true); return; }
+    live.push(v); draw(live,{newTop:true});
+    liveMsg('push('+v+') → '+v+' is now on TOP.');
+  };
+  document.getElementById('st-pop').onclick=()=>{
+    if(live.length===0){ draw(live); liveMsg('pop() on an EMPTY stack → ⚠️ underflow!', true); return; }
+    const v=live.pop(); draw(live,{ghostVal:v});
+    liveMsg('pop() → '+v+' removed. '+(live.length?('New top: '+live[live.length-1]):'Stack is now empty.'));
+  };
+  document.getElementById('st-peek').onclick=()=>{
+    if(live.length===0){ draw(live); liveMsg('peek() → stack is empty, nothing to see.', true); return; }
+    draw(live,{hlTop:true});
+    liveMsg('peek() → top value is '+live[live.length-1]+' (nothing removed).');
+  };
+  document.getElementById('st-clear').onclick=()=>{ live=[]; draw(live); liveMsg('Stack emptied. Push something!'); };
+
+  setupModes(document.getElementById('st-modes'), {classList:{toggle:()=>{}}}, m=>{
+    const isU = m==='U';
+    playerDiv.style.display = isU?'none':'flex';
+    liveDiv.classList.toggle('show', isU);
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(isU){ live=[]; draw(live); liveMsg('Your turn! Type a value and press Push.'); }
+  });
+})();
+
+/* ================= TAB 4 · QUEUE ================= */
+(function(){
+  const zone=document.getElementById('qu-zone'),
+        status=document.getElementById('qu-status'),
+        playerDiv=document.getElementById('qu-player'),
+        liveDiv=document.getElementById('qu-live');
+
+  function draw(state, opts){
+    opts=opts||{};
+    zone.innerHTML='';
+    if(opts.ghostVal!==undefined){
+      const g=document.createElement('div');
+      g.className='ghostq'; g.textContent=opts.ghostVal;
+      zone.appendChild(g);
+      setTimeout(()=>{ if(g.parentNode) g.parentNode.removeChild(g); }, 900);
+    }
+    if(state.length===0 && opts.ghostVal===undefined){
+      zone.innerHTML='<div class="emptyq">empty</div>';
+      return;
+    }
+    state.forEach((v,i)=>{
+      const b=document.createElement('div');
+      b.className='qbox'+(i===state.length-1 && opts.newRear?' newp':'')+(i===0 && opts.hlFront?' hl':'');
+      const lbl = (i===0&&i===state.length-1)?'FRONT·REAR':(i===0?'FRONT':(i===state.length-1?'REAR':''));
+      b.innerHTML=(lbl?'<span class="qlbl">'+lbl+'</span>':'')+v;
+      zone.appendChild(b);
+    });
+  }
+
+  const EX={
+    A:[['enq',10],['enq',20],['enq',30],['deq'],['front'],['enq',40],['deq']],
+    B:[['enq','Ravi'],['enq','Sita'],['enq','Arun'],['deq'],['deq'],['deq'],['deq']]  /* last → underflow */
+  };
+  function buildSteps(ops){
+    const a=[], s=[];
+    ops.forEach(op=>{
+      if(op[0]==='enq'){
+        a.push(op[1]);
+        s.push({t:'enq', state:[...a], m:'enqueue('+op[1]+') → '+op[1]+' joins the line at the REAR.'});
+      }
+      if(op[0]==='deq'){
+        if(a.length===0){
+          s.push({t:'under', state:[], m:'dequeue() on an EMPTY queue → ⚠️ underflow! No one left in the line.'});
+        } else {
+          const v=a.shift();
+          s.push({t:'deq', state:[...a], ghost:v, m:'dequeue() → '+v+' is served and leaves from the FRONT. (First in, first out!)'});
+        }
+      }
+      if(op[0]==='front'){
+        if(a.length===0) s.push({t:'under', state:[], m:'front() → queue is empty.'});
+        else s.push({t:'front', state:[...a], m:'front() → just looking: '+a[0]+' is first in line. Nothing is removed.'});
+      }
+    });
+    s.push({t:'done', state:[...a], m:'Sequence finished. Final queue (front → rear): [ '+a.join(', ')+' ]'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ draw([]); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    draw(st.state, {newRear:st.t==='enq', hlFront:st.t==='front', ghostVal:st.ghost});
+    status.innerHTML = st.t==='under' ? '<span class="no">'+st.m+'</span>'
+                     : st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('qu-play'),
+    stepBtn:document.getElementById('qu-step'),
+    resetBtn:document.getElementById('qu-reset'),
+    buildSteps, render, speed:1750
+  });
+  player.load(EX.A);
+
+  let live=[];
+  function liveMsg(html, bad){ status.innerHTML = bad?'<span class="no">'+html+'</span>':html; }
+  document.getElementById('qu-enq').onclick=()=>{
+    const v=document.getElementById('qu-val').value.trim();
+    if(!v){ liveMsg('Type a value first, then press Enqueue.', true); return; }
+    if(live.length>=8){ liveMsg('The line is long enough (8 max here) — dequeue someone first!', true); return; }
+    live.push(v); draw(live,{newRear:true});
+    liveMsg('enqueue('+v+') → '+v+' joined at the REAR.');
+  };
+  document.getElementById('qu-deq').onclick=()=>{
+    if(live.length===0){ draw(live); liveMsg('dequeue() on an EMPTY queue → ⚠️ underflow!', true); return; }
+    const v=live.shift(); draw(live,{ghostVal:v});
+    liveMsg('dequeue() → '+v+' served. '+(live.length?('Now '+live[0]+' is at the FRONT.'):'Queue is now empty.'));
+  };
+  document.getElementById('qu-front').onclick=()=>{
+    if(live.length===0){ draw(live); liveMsg('front() → queue is empty.', true); return; }
+    draw(live,{hlFront:true});
+    liveMsg('front() → '+live[0]+' is first in line (nothing removed).');
+  };
+  document.getElementById('qu-clear').onclick=()=>{ live=[]; draw(live); liveMsg('Queue emptied. Enqueue someone!'); };
+
+  setupModes(document.getElementById('qu-modes'), {classList:{toggle:()=>{}}}, m=>{
+    const isU = m==='U';
+    playerDiv.style.display = isU?'none':'flex';
+    liveDiv.classList.toggle('show', isU);
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(isU){ live=[]; draw(live); liveMsg('Your turn! Type a value and press Enqueue.'); }
+  });
+})();
+
+/* ================= TAB 5 · FLOWER CLASS ================= */
+(function(){
+  const drawEl=document.getElementById('fl-draw'),
+        cardEl=document.getElementById('fl-card'),
+        status=document.getElementById('fl-status'),
+        playerDiv=document.getElementById('fl-player'),
+        userDiv=document.getElementById('fl-user'),
+        liveDiv=document.getElementById('fl-live');
+  let lastPetals=-1;
+
+  function flowerSVG(n){
+    n=Math.max(1,Math.min(16,Math.round(n)));
+    let petals='';
+    for(let i=0;i<n;i++){
+      const ang=360/n*i;
+      petals+='<g transform="rotate('+ang+' 100 95)"><g class="petalg" style="animation-delay:'+(i*0.07)+'s">'
+        +'<ellipse cx="100" cy="52" rx="20" ry="34" fill="url(#pg5)" stroke="#a82d50" stroke-width="1.5"/></g></g>';
+    }
+    return '<svg viewBox="0 0 200 240" width="205" height="245" aria-hidden="true">'
+      +'<defs><linearGradient id="pg5" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="#f7a6bf"/><stop offset="1" stop-color="#d9486f"/></linearGradient></defs>'
+      +'<path d="M100 130 C 100 170 100 200 100 232" stroke="#3e8a4e" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      +'<path d="M100 178 C 74 168 60 152 58 140 C 80 142 96 154 100 172 Z" fill="#52a35e"/>'
+      +'<path d="M100 200 C 126 190 140 174 142 162 C 120 164 104 176 100 194 Z" fill="#52a35e"/>'
+      +petals
+      +'<circle cx="100" cy="95" r="20" fill="#f2c14e" stroke="#d9a32f" stroke-width="2"/>'
+      +'</svg>';
+  }
+  function drawFlower(obj, hl, forceRedraw){
+    if(!obj){
+      drawEl.innerHTML='<div class="nosvg">no object yet —<br>the constructor has not been called</div>';
+      cardEl.innerHTML='<div class="objcard ghostcard"><div class="ochead">Flower object — not created</div>'
+        +'<div class="field"><span>name</span><b>?</b></div>'
+        +'<div class="field"><span>petals</span><b>?</b></div>'
+        +'<div class="field"><span>price</span><b>?</b></div></div>';
+      lastPetals=-1;
+      return;
+    }
+    if(forceRedraw || obj.petals!==lastPetals){
+      drawEl.innerHTML=flowerSVG(obj.petals);
+      lastPetals=obj.petals;
+    }
+    cardEl.innerHTML='<div class="objcard"><div class="ochead">Flower object</div>'
+      +'<div class="field'+(hl==='name'?' hl':'')+'"><span>name</span><b>"'+obj.name+'"</b></div>'
+      +'<div class="field'+(hl==='petals'?' hl':'')+'"><span>petals</span><b>'+obj.petals+'</b></div>'
+      +'<div class="field'+(hl==='price'?' hl':'')+'"><span>price</span><b>₹'+Number(obj.price).toFixed(2)+'</b></div></div>';
+  }
+
+  /* --- scripted examples --- */
+  const EX={
+    A:[
+      {t:'create', obj:{name:'Rose',petals:5,price:2.50},
+        m:'f = Flower("Rose", 5, 2.50) → the constructor runs once and builds the object. Watch the 5 petals bloom!'},
+      {t:'get', field:'name', m:'f.get_name() → asks politely… returns "Rose". Nothing changes.'},
+      {t:'get', field:'petals', m:'f.get_petals() → returns 5.'},
+      {t:'set', field:'price', obj:{name:'Rose',petals:5,price:3.00},
+        m:'f.set_price(3.0) → the setter changes price from ₹2.50 to ₹3.00. See the price tag flash!'},
+      {t:'get', field:'price', m:'f.get_price() → returns 3.0 — the NEW value.'},
+      {t:'done', m:'Same object, updated safely through its methods. That is encapsulation! 🌹'}
+    ],
+    B:[
+      {t:'create', obj:{name:'Sunflower',petals:12,price:1.25},
+        m:'g = Flower("Sunflower", 12, 1.25) → a second object from the SAME blueprint — with 12 petals.'},
+      {t:'set', field:'petals', obj:{name:'Sunflower',petals:8,price:1.25},
+        m:'g.set_petals(8) → some petals fell! The flower redraws with 8 petals.'},
+      {t:'set', field:'name', obj:{name:'Lotus',petals:8,price:1.25},
+        m:'g.set_name("Lotus") → the name attribute changes. The object is still the same object.'},
+      {t:'get', field:'petals', m:'g.get_petals() → returns 8.'},
+      {t:'done', m:'One blueprint (class), many different flowers (objects) — each remembers its OWN values. 🌻→🪷'}
+    ]
+  };
+  function buildSteps(d){
+    // steps carry running object snapshots
+    let cur=null; const out=[];
+    d.forEach(st=>{
+      if(st.t==='create'){ cur={...st.obj}; out.push({...st, snap:{...cur}, redraw:true}); }
+      else if(st.t==='set'){ cur={...st.obj}; out.push({...st, snap:{...cur}, redraw:st.field==='petals'}); }
+      else out.push({...st, snap:cur?{...cur}:null});
+    });
+    return out;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawFlower(null); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    drawFlower(st.snap, st.field, st.redraw);
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('fl-play'),
+    stepBtn:document.getElementById('fl-step'),
+    resetBtn:document.getElementById('fl-reset'),
+    buildSteps, render, speed:4050
+  });
+  player.load(EX.A);
+
+  /* --- live playground (Your Input) --- */
+  let live=null;
+  function liveMsg(html,bad){ status.innerHTML = bad?'<span class="no">'+html+'</span>':html; }
+  document.getElementById('fl-create').onclick=()=>{
+    const err=document.getElementById('fl-err'); err.style.display='none';
+    const name=document.getElementById('fl-name').value.trim();
+    const petals=Number(document.getElementById('fl-petals').value);
+    const price=Number(document.getElementById('fl-price').value);
+    if(!name){ err.textContent='Please give your flower a name.'; err.style.display='block'; return; }
+    if(!Number.isInteger(petals)||petals<1||petals>16){ err.textContent='Petals must be a whole number from 1 to 16.'; err.style.display='block'; return; }
+    if(!Number.isFinite(price)||price<0){ err.textContent='Price must be a number (0 or more).'; err.style.display='block'; return; }
+    live={name,petals,price};
+    drawFlower(live,null,true);
+    liveDiv.classList.add('show');
+    liveMsg('Constructor ran: Flower("'+name+'", '+petals+', '+price+') → your flower is born! 🌸 Now try the setters and getters below.');
+  };
+  function needObj(){ if(!live){ liveMsg('Create your flower first (constructor must run before methods).', true); return true; } return false; }
+  document.getElementById('fl-setname').onclick=()=>{
+    if(needObj()) return;
+    const v=document.getElementById('fl-newval').value.trim();
+    if(!v){ liveMsg('Type the new name in the "new value" box first.', true); return; }
+    live.name=v; drawFlower(live,'name');
+    liveMsg('set_name("'+v+'") → name updated.');
+  };
+  document.getElementById('fl-setpetals').onclick=()=>{
+    if(needObj()) return;
+    const v=Number(document.getElementById('fl-newval').value);
+    if(!Number.isInteger(v)||v<1||v>16){ liveMsg('The setter REJECTED the value: petals must be a whole number 1–16. (This protection is encapsulation!)', true); return; }
+    live.petals=v; drawFlower(live,'petals',true);
+    liveMsg('set_petals('+v+') → the flower redrew with '+v+' petals.');
+  };
+  document.getElementById('fl-setprice').onclick=()=>{
+    if(needObj()) return;
+    const v=Number(document.getElementById('fl-newval').value);
+    if(!Number.isFinite(v)||v<0){ liveMsg('The setter REJECTED the value: price must be a number ≥ 0.', true); return; }
+    live.price=v; drawFlower(live,'price');
+    liveMsg('set_price('+v+') → price tag updated to ₹'+v.toFixed(2)+'.');
+  };
+  document.getElementById('fl-getname').onclick=()=>{ if(needObj()) return; drawFlower(live,'name'); liveMsg('get_name() → returns "'+live.name+'"'); };
+  document.getElementById('fl-getpetals').onclick=()=>{ if(needObj()) return; drawFlower(live,'petals'); liveMsg('get_petals() → returns '+live.petals); };
+  document.getElementById('fl-getprice').onclick=()=>{ if(needObj()) return; drawFlower(live,'price'); liveMsg('get_price() → returns '+Number(live.price).toFixed(2)); };
+
+  setupModes(document.getElementById('fl-modes'), userDiv, m=>{
+    const isU = m==='U';
+    playerDiv.style.display = isU?'none':'flex';
+    liveDiv.classList.toggle('show', isU && !!live);
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(isU){ live=null; drawFlower(null); liveMsg('Fill in name, petals and price — then press "Create my flower" to run the constructor.'); }
+  });
+})();
+
+/* ================= TAB 6 · POLYGON INHERITANCE ================= */
+(function(){
+  const treeEl=document.getElementById('pg-tree'),
+        drawEl=document.getElementById('pg-draw'),
+        cardEl=document.getElementById('pg-card'),
+        status=document.getElementById('pg-status');
+
+  const NAMES={tri:'Triangle', rect:'Rectangle', pent:'Pentagon'};
+
+  function treeSVG(active){
+    function node(x,label,on,abs){
+      const fill = abs ? '#fff' : (on ? '#2f6fb8' : '#dce9f6');
+      const txt  = abs ? '#2f6fb8' : (on ? '#fff' : '#41608a');
+      const dash = abs ? ' stroke-dasharray="6 4"' : '';
+      return '<g class="'+(on?'pulseNode':'')+'">'
+        +'<rect x="'+x+'" y="'+(abs?6:96)+'" width="108" height="36" rx="9" fill="'+fill+'" stroke="#2f6fb8" stroke-width="2"'+dash+'/>'
+        +'<text x="'+(x+54)+'" y="'+(abs?25:115)+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+txt+'" font-family="Georgia,serif">'+label+'</text>'
+        +(abs?'<text x="'+(x+54)+'" y="'+(abs?37:127)+'" text-anchor="middle" font-size="9" fill="#7a95b8" font-family="sans-serif">abstract — promises area() &amp; perimeter()</text>':'')
+        +'</g>';
+    }
+    function line(x2,on){
+      return '<line x1="200" y1="42" x2="'+x2+'" y2="96" stroke="'+(on?'#2f6fb8':'#b8cce2')+'" stroke-width="'+(on?3:2)+'"/>'
+        +(on?'<circle cx="'+x2+'" cy="92" r="4" fill="#2f6fb8"/>':'');
+    }
+    return '<svg viewBox="0 0 400 140" width="100%" style="max-width:430px" aria-hidden="true">'
+      + line(64, active==='tri') + line(200, active==='rect') + line(336, active==='pent')
+      + node(146,'Polygon', false, true)
+      + node(10,'Triangle', active==='tri')
+      + node(146,'Rectangle', active==='rect')
+      + node(282,'Pentagon', active==='pent')
+      +'</svg>';
+  }
+
+  function fitPoints(pts, W, H){
+    const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+    const mnx=Math.min(...xs), mxx=Math.max(...xs), mny=Math.min(...ys), mxy=Math.max(...ys);
+    const sc=Math.min(W/(mxx-mnx||1), H/(mxy-mny||1));
+    return pts.map(p=>[ (p[0]-mnx)*sc+15, H-(p[1]-mny)*sc+15 ]);
+  }
+  function shapeSVG(shape, d){
+    let pts=[], labels=[];
+    if(shape==='tri'){
+      const [a,b,c]=d;
+      const x=(b*b-a*a+c*c)/(2*c), y=Math.sqrt(Math.max(b*b-x*x,0));
+      pts=fitPoints([[0,0],[c,0],[x,y]],190,140);
+      const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      labels=[ [...mid(pts[0],pts[1]),'c = '+c, 0, 16],
+               [...mid(pts[1],pts[2]),'a = '+a, 14, 0],
+               [...mid(pts[0],pts[2]),'b = '+b, -14, 0] ];
+    } else if(shape==='rect'){
+      const [l,w]=d;
+      pts=fitPoints([[0,0],[l,0],[l,w],[0,w]],190,140);
+      labels=[ [(pts[0][0]+pts[1][0])/2, pts[0][1], 'l = '+l, 0, 16],
+               [pts[1][0], (pts[1][1]+pts[2][1])/2, 'w = '+w, 22, 0] ];
+    } else {
+      const s=d[0], R=s/(2*Math.sin(Math.PI/5)), raw=[];
+      for(let k=0;k<5;k++){
+        const ang=Math.PI/2 + 2*Math.PI*k/5;
+        raw.push([R*Math.cos(ang), R*Math.sin(ang)]);
+      }
+      pts=fitPoints(raw,180,150);
+      labels=[ [(pts[2][0]+pts[3][0])/2, pts[2][1], 's = '+s, 0, 16] ];
+    }
+    const poly=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    let svg='<svg viewBox="0 0 230 180" width="230" height="180" aria-hidden="true">'
+      +'<polygon points="'+poly+'" fill="#cfe2f5" stroke="#2f6fb8" stroke-width="3" stroke-linejoin="round"/>';
+    labels.forEach(L=>{
+      svg+='<text x="'+(L[0]+L[3])+'" y="'+(L[1]+L[4])+'" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4d85" font-family="Georgia,serif">'+L[2]+'</text>';
+    });
+    return svg+'</svg>';
+  }
+  function calc(shape, d){
+    if(shape==='tri'){
+      const [a,b,c]=d, P=a+b+c, s=P/2;
+      return {P, A:Math.sqrt(s*(s-a)*(s-b)*(s-c)),
+        pm:'perimeter() = '+a+' + '+b+' + '+c+' = '+round2(P),
+        am:'Heron\u2019s formula: s = '+round2(P)+' \u00f7 2 = '+round2(s)+' \u2192 area = \u221a( '+round2(s)+' \u00d7 '+round2(s-a)+' \u00d7 '+round2(s-b)+' \u00d7 '+round2(s-c)+' ) = '+round2(Math.sqrt(s*(s-a)*(s-b)*(s-c)))};
+    }
+    if(shape==='rect'){
+      const [l,w]=d;
+      return {P:2*(l+w), A:l*w,
+        pm:'perimeter() = 2 \u00d7 ( '+l+' + '+w+' ) = '+round2(2*(l+w)),
+        am:'area() = '+l+' \u00d7 '+w+' = '+round2(l*w)};
+    }
+    const s=d[0], k=0.25*Math.sqrt(5*(5+2*Math.sqrt(5)));
+    return {P:5*s, A:k*s*s,
+      pm:'perimeter() = 5 \u00d7 '+s+' = '+round2(5*s),
+      am:'area() = \u00bc \u00d7 \u221a(5(5+2\u221a5)) \u00d7 '+s+'\u00b2 \u2248 1.7205 \u00d7 '+round2(s*s)+' \u2248 '+round2(k*s*s)};
+  }
+  function round2(x){ return Math.round(x*100)/100; }
+
+  function resultCard(shape, d, vals, hl){
+    const dims = shape==='tri' ? 'a='+d[0]+', b='+d[1]+', c='+d[2]
+               : shape==='rect' ? 'l='+d[0]+', w='+d[1] : 's='+d[0];
+    return '<div class="objcard"><div class="ochead">'+NAMES[shape]+' object</div>'
+      +'<div class="field"><span>sides</span><b>'+dims+'</b></div>'
+      +'<div class="field'+(hl==='peri'?' hl':'')+'"><span>perimeter()</span><b>'+(vals&&vals.P!==undefined?round2(vals.P):'?')+'</b></div>'
+      +'<div class="field'+(hl==='area'?' hl':'')+'"><span>area()</span><b>'+(vals&&vals.A!==undefined?round2(vals.A):'?')+'</b></div></div>';
+  }
+
+  function buildSteps(d){
+    const {shape, dims}=d, r=calc(shape,dims), s=[];
+    const dimStr = shape==='tri' ? dims.join(', ') : dims.join(', ');
+    s.push({t:'tree', shape:null, m:'Meet the family: Polygon is ABSTRACT (dashed box) — it cannot be created directly. It only PROMISES two methods: area() and perimeter().'});
+    s.push({t:'pick', shape, m:NAMES[shape]+'('+dimStr+') \u2192 a '+NAMES[shape]+' object is born. It INHERITS from Polygon and must provide the real formulas.'});
+    s.push({t:'draw', shape, m:'Here is the shape built from your measurements.'});
+    s.push({t:'peri', shape, vals:{P:r.P}, m:r.pm});
+    s.push({t:'area', shape, vals:{P:r.P, A:r.A}, m:r.am});
+    s.push({t:'done', shape, vals:{P:r.P, A:r.A},
+      m:'\ud83c\udf89 Same method names \u2014 different formula inside each child. Call shape.area() on ANY of them and Python runs the right one: that is polymorphism!'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){
+      treeEl.innerHTML=treeSVG(null);
+      drawEl.innerHTML='<div class="nosvg">no shape yet</div>';
+      cardEl.innerHTML='';
+      status.textContent='Press \u25b6 Play or \u203a Step to begin.';
+      return;
+    }
+    const st=steps[pos];
+    treeEl.innerHTML=treeSVG(st.shape);
+    if(st.t==='tree'||st.t==='pick'){ drawEl.innerHTML='<div class="nosvg">'+(st.t==='pick'?NAMES[st.shape]+' object created \u2014 drawing next\u2026':'no shape yet')+'</div>'; }
+    else drawEl.innerHTML=shapeSVG(d.shape, d.dims);
+    cardEl.innerHTML = (st.t==='tree') ? '' : resultCard(d.shape, d.dims, st.vals, st.t==='peri'?'peri':(st.t==='area'?'area':null));
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const EX={
+    A:{shape:'tri', dims:[3,4,5]},
+    B:{shape:'pent', dims:[2]}
+  };
+  const player=makePlayer({
+    playBtn:document.getElementById('pg-play'),
+    stepBtn:document.getElementById('pg-step'),
+    resetBtn:document.getElementById('pg-reset'),
+    buildSteps, render, speed:4200
+  });
+  player.load(EX.A);
+
+  /* shape selector behaviour */
+  const sel=document.getElementById('pg-shape');
+  function refreshInputs(){
+    const v=sel.value;
+    const l1=document.getElementById('pg-l1'), l2=document.getElementById('pg-l2');
+    document.getElementById('pg-in2w').style.display = v==='pent'?'none':'block';
+    document.getElementById('pg-in3w').style.display = v==='tri'?'block':'none';
+    if(v==='tri'){ l1.textContent='Side a'; l2.textContent='Side b'; }
+    if(v==='rect'){ l1.textContent='Length'; l2.textContent='Width'; }
+    if(v==='pent'){ l1.textContent='Side length'; }
+  }
+  sel.onchange=refreshInputs;
+  refreshInputs();
+
+  document.getElementById('pg-go').onclick=()=>{
+    const err=document.getElementById('pg-err'); err.style.display='none';
+    function bad(msg){ err.textContent=msg; err.style.display='block'; }
+    const v=sel.value;
+    const n1=Number(document.getElementById('pg-in1').value),
+          n2=Number(document.getElementById('pg-in2').value),
+          n3=Number(document.getElementById('pg-in3').value);
+    if(v==='tri'){
+      if(![n1,n2,n3].every(x=>Number.isFinite(x)&&x>0)) return bad('All three sides must be positive numbers.');
+      if(n1+n2<=n3 || n2+n3<=n1 || n1+n3<=n2) return bad('These three sides cannot form a triangle! Rule: the sum of any two sides must be GREATER than the third (triangle inequality).');
+      player.load({shape:'tri', dims:[n1,n2,n3]});
+    } else if(v==='rect'){
+      if(![n1,n2].every(x=>Number.isFinite(x)&&x>0)) return bad('Length and width must be positive numbers.');
+      player.load({shape:'rect', dims:[n1,n2]});
+    } else {
+      if(!(Number.isFinite(n1)&&n1>0)) return bad('Side length must be a positive number.');
+      player.load({shape:'pent', dims:[n1]});
+    }
+  };
+
+  setupModes(document.getElementById('pg-modes'), document.getElementById('pg-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') document.getElementById('pg-go').click();
+  });
+})();
+
+/* ================= TAB 7 · OVERLOADING (add machine) ================= */
+(function(){
+  const callEl=document.getElementById('ov-call'),
+        ballsEl=document.getElementById('ov-balls'),
+        dispEl=document.getElementById('ov-disp'),
+        status=document.getElementById('ov-status');
+
+  const EX={
+    A:[[2,3],[2,3,4],[5]],
+    B:[[10,20,30,40],[7],[]]
+  };
+  function buildSteps(calls){
+    const s=[];
+    calls.forEach(args=>{
+      const label='add('+args.join(', ')+')';
+      if(args.length===0){
+        s.push({t:'call', args, consumed:0, run:null, label,
+          m:'add() with NO arguments at all — the flexible method still works!'});
+        s.push({t:'res', args, consumed:0, run:0, label,
+          m:'add() returns 0 — the sum of nothing is 0.'});
+        return;
+      }
+      s.push({t:'call', args, consumed:0, run:null, label,
+        m:label+' → the SAME one method happily accepts '+args.length+' argument'+(args.length>1?'s':'')+'.'});
+      let run=0;
+      args.forEach((v,i)=>{
+        run+=v;
+        s.push({t:'drop', args, consumed:i+1, run, drop:i, label,
+          m:'Ball '+v+' falls into the machine → running total = '+run+'.'});
+      });
+      s.push({t:'res', args, consumed:args.length, run, label,
+        m:label+' returns '+run+'.'});
+    });
+    s.push({t:'done', m:'🎉 One method handled 2, 3, 4… even 0 arguments. That is overloading, Python style — one flexible method instead of many copies.'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){
+      callEl.textContent=''; ballsEl.innerHTML=''; dispEl.textContent='—';
+      status.textContent='Press ▶ Play or › Step to begin.'; return;
+    }
+    const st=steps[pos];
+    if(st.t==='done'){
+      callEl.textContent='all calls finished';
+      status.innerHTML='<span class="ok">'+st.m+'</span>';
+      return;
+    }
+    callEl.textContent=st.label;
+    ballsEl.innerHTML='';
+    st.args.forEach((v,i)=>{
+      const b=document.createElement('div');
+      b.className='ball'+(st.t==='drop'&&i===st.drop?' falling':(i<st.consumed?' gone':''));
+      b.textContent=v;
+      ballsEl.appendChild(b);
+    });
+    if(st.args.length===0) ballsEl.innerHTML='<span style="font-size:13px;color:#9a8a72;font-weight:600;">(no balls — empty call)</span>';
+    dispEl.textContent = st.run===null ? '0' : st.run;
+    dispEl.classList.remove('flash'); void dispEl.offsetWidth; dispEl.classList.add('flash');
+    status.innerHTML = st.t==='res' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('ov-play'),
+    stepBtn:document.getElementById('ov-step'),
+    resetBtn:document.getElementById('ov-reset'),
+    buildSteps, render, speed:2300
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('ov-modes'), document.getElementById('ov-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('ov-err'); err.style.display='none';
+    const raw=document.getElementById('ov-arr').value.trim();
+    if(raw===''){ player.load([[]]); return; }  /* empty call is allowed and educational */
+    const arr=parseNums(raw, 8, err);
+    if(!arr) return;
+    player.load([arr]);
+  }
+  document.getElementById('ov-go').onclick=runUser;
+})();
+
+/* ================= TAB 7 · OVERRIDING (speaking animals) ================= */
+(function(){
+  const rowEl=document.getElementById('orr-row'),
+        status=document.getElementById('orr-status');
+
+  const BASE={emo:'🐾', name:'Animal', sound:'Some sound', note:'the PARENT — its own speak()'};
+  const EX={
+    A:[BASE,
+       {emo:'🐶', name:'Dog', sound:'Woof!', note:'child of Animal · OVERRIDES speak()'},
+       {emo:'🐱', name:'Cat', sound:'Meow!', note:'child of Animal · OVERRIDES speak()'}],
+    B:[BASE,
+       {emo:'🐮', name:'Cow', sound:'Moo!', note:'a NEW child — no old code changed!'},
+       {emo:'🦆', name:'Duck', sound:'Quack!', note:'another new child · overrides speak()'}]
+  };
+  function buildSteps(pets){
+    const s=[];
+    s.push({t:'intro', pets, spoken:-1,
+      m:'All these classes have a method with the SAME name: speak(). We line up one object of each and ask every one of them to speak().'});
+    pets.forEach((p,i)=>{
+      const isParent = p.name==='Animal';
+      s.push({t:'speak', pets, spoken:i, active:i,
+        m: isParent
+          ? 'Animal().speak() → "'+p.sound+'" — the parent\u2019s original version runs.'
+          : p.name+'().speak() → "'+p.sound+'" — '+p.name+' OVERRIDES the parent\u2019s method, so ITS version runs instead.'});
+    });
+    s.push({t:'done', pets, spoken:pets.length-1,
+      m:'🎉 One question — speak() — and every object answered in its own voice. Python picked the right version automatically: runtime polymorphism!'});
+    return s;
+  }
+  function render(pos,steps,d){
+    const pets = pos<0 ? d : steps[pos].pets;
+    const spoken = pos<0 ? -1 : steps[pos].spoken;
+    const active = pos<0 ? -1 : (steps[pos].active!==undefined?steps[pos].active:-1);
+    rowEl.innerHTML='';
+    pets.forEach((p,i)=>{
+      const c=document.createElement('div');
+      c.className='petcard'+(i===active?' activeP':'');
+      c.innerHTML=(i<=spoken?'<div class="bubble">'+p.sound+'</div>':'')
+        +'<div class="emo">'+p.emo+'</div>'
+        +'<div class="pname">'+p.name+'</div>'
+        +'<div class="pnote">'+p.note+'</div>';
+      rowEl.appendChild(c);
+    });
+    if(pos<0){ status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('orr-play'),
+    stepBtn:document.getElementById('orr-step'),
+    resetBtn:document.getElementById('orr-reset'),
+    buildSteps, render, speed:3350
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('orr-modes'), document.getElementById('orr-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('orr-err'); err.style.display='none';
+    const name=document.getElementById('orr-name').value.trim();
+    const sound=document.getElementById('orr-sound').value.trim();
+    if(!name||!sound){ err.textContent='Give your animal a name AND a sound.'; err.style.display='block'; return; }
+    if(name.length>14||sound.length>16){ err.textContent='Keep the name under 14 letters and the sound under 16.'; err.style.display='block'; return; }
+    player.load([BASE,
+      {emo:'🐶', name:'Dog', sound:'Woof!', note:'child of Animal · overrides speak()'},
+      {emo:'⭐', name:name, sound:sound, note:'YOUR child class · overrides speak()'}]);
+  }
+  document.getElementById('orr-go').onclick=runUser;
+})();
+
+/* ================= TAB 8 · COMPREHENSION FACTORY ================= */
+(function(){
+  const inEl=document.getElementById('cp-in'),
+        gateWrap=document.getElementById('cp-gatewrap'),
+        gateEl=document.getElementById('cp-gate'),
+        doorEl=document.getElementById('cp-door'),
+        gateLbl=document.getElementById('cp-gatelbl'),
+        ar2=document.getElementById('cp-ar2'),
+        outEl=document.getElementById('cp-out'),
+        outLbl=document.getElementById('cp-outlbl'),
+        status=document.getElementById('cp-status');
+
+  const CONDTXT={all:null, even:'even?', odd:'odd?'};
+  const EX={
+    A:{type:'list', cond:'even', arr:[1,2,2,3,4,4,5,6]},
+    B:{type:'set',  cond:'all',  arr:[1,2,2,3,4,4]}
+  };
+  function recipe(d){
+    const f = d.cond==='all' ? '' : ' → keep only if '+d.cond;
+    return 'Recipe: take each x from the numbers'+f+' → square it → drop into a '+d.type+'.';
+  }
+  function buildSteps(d){
+    const s=[]; const out=[]; const keys=[];
+    s.push({t:'intro', out:[], rejected:[], cur:-1, m:recipe(d)+' Watch each value travel the line.'});
+    const rejected=[];
+    d.arr.forEach((x,i)=>{
+      if(d.cond!=='all'){
+        const pass = d.cond==='even' ? x%2===0 : x%2!==0;
+        s.push({t:'test', cur:i, pass, out:[...out], rejected:[...rejected],
+          m:'Gate asks: is '+x+' '+d.cond+'? '+(pass?'✅ YES — the gate opens.':'❌ NO — '+x+' is thrown away.')});
+        if(!pass){ rejected.push(i); return; }
+      } else {
+        s.push({t:'take', cur:i, out:[...out], rejected:[...rejected],
+          m:'No filter — '+x+' goes straight to the machine.'});
+      }
+      const sq=x*x;
+      s.push({t:'tx', cur:i, out:[...out], rejected:[...rejected],
+        m:'Transform machine: '+x+' → '+x+'² = '+sq+'.'});
+      if(d.type==='set'){
+        if(out.includes(sq)){
+          s.push({t:'dup', cur:i, out:[...out], rejected:[...rejected],
+            m:'The set already contains '+sq+' → duplicate BOUNCED away! Sets keep unique values only.'});
+        } else {
+          out.push(sq);
+          s.push({t:'add', cur:i, out:[...out], rejected:[...rejected],
+            m:sq+' dropped into the set.'});
+        }
+      } else if(d.type==='dict'){
+        if(keys.includes(x)){
+          s.push({t:'dup', cur:i, out:[...out], rejected:[...rejected],
+            m:'Key '+x+' already exists in the dict → the pair is simply rewritten (keys stay unique).'});
+        } else {
+          keys.push(x); out.push([x,sq]);
+          s.push({t:'add', cur:i, out:[...out], rejected:[...rejected],
+            m:'Pair '+x+' : '+sq+' dropped into the dict.'});
+        }
+      } else {
+        out.push(sq);
+        s.push({t:'add', cur:i, out:[...out], rejected:[...rejected],
+          m:sq+' appended to the list (duplicates are welcome here).'});
+      }
+    });
+    const show = d.type==='dict'
+      ? '{ '+out.map(p=>p[0]+': '+p[1]).join(', ')+' }'
+      : (d.type==='set' ? '{ '+out.join(', ')+' }' : '[ '+out.join(', ')+' ]');
+    s.push({t:'done', cur:-1, out:[...out], rejected:[...rejected],
+      m:'🎉 Factory finished! The '+d.type+' comprehension produced: '+show});
+    return s;
+  }
+  function render(pos,steps,d){
+    const hasGate = d.cond!=='all';
+    gateWrap.style.display = hasGate?'block':'none';
+    ar2.style.display = hasGate?'block':'none';
+    gateLbl.textContent = hasGate ? 'filter: '+CONDTXT[d.cond] : '';
+    doorEl.textContent = hasGate ? (d.cond==='even'?'÷2?':'odd?') : '?';
+    outLbl.textContent = d.type+' out';
+    const st = pos<0 ? {cur:-1, out:[], rejected:[], t:'idle'} : steps[pos];
+    /* input chips */
+    inEl.innerHTML='';
+    d.arr.forEach((v,i)=>{
+      const c=document.createElement('div');
+      let cls='fchip';
+      if(st.rejected.includes(i)) cls+=' rej';
+      else if(i===st.cur) cls+=' cur';
+      else if(pos>=0 && i<st.cur) cls+=' used';
+      else if(pos>=0 && st.t==='done') cls+=' used';
+      c.className=cls; c.textContent=v;
+      inEl.appendChild(c);
+    });
+    /* gate flash */
+    gateEl.classList.remove('pass','fail');
+    if(st.t==='test') gateEl.classList.add(st.pass?'pass':'fail');
+    /* output */
+    outEl.innerHTML='';
+    const open = d.type==='list'?'[':'{', close = d.type==='list'?']':'}';
+    const ob=document.createElement('span'); ob.className='brk'; ob.textContent=open; outEl.appendChild(ob);
+    st.out.forEach((v,k)=>{
+      const c=document.createElement('div');
+      c.className='fchip'+((st.t==='add')&&k===st.out.length-1?' newc':'');
+      c.textContent = d.type==='dict' ? v[0]+' : '+v[1] : v;
+      outEl.appendChild(c);
+    });
+    const cb=document.createElement('span'); cb.className='brk'; cb.textContent=close; outEl.appendChild(cb);
+    /* status */
+    if(pos<0){ status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    status.innerHTML = st.t==='done' ? '<span class="ok">'+st.m+'</span>'
+                     : (st.t==='dup' ? '<span class="no">'+st.m+'</span>' : st.m);
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('cp-play'),
+    stepBtn:document.getElementById('cp-step'),
+    resetBtn:document.getElementById('cp-reset'),
+    buildSteps, render, speed:2300
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('cp-modes'), document.getElementById('cp-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('cp-err');
+    const arr=parseNums(document.getElementById('cp-arr').value, 8, err);
+    if(!arr) return;
+    player.load({
+      type:document.getElementById('cp-type').value,
+      cond:document.getElementById('cp-cond').value,
+      arr
+    });
+  }
+  document.getElementById('cp-go').onclick=runUser;
+})();
+
+/* ================= TAB 8 · GENERATOR (lazy belt) ================= */
+(function(){
+  const inEl=document.getElementById('gn-in'),
+        outEl=document.getElementById('gn-out'),
+        zzEl=document.getElementById('gn-zz'),
+        status=document.getElementById('gn-status'),
+        playerDiv=document.getElementById('gn-player'),
+        liveDiv=document.getElementById('gn-live'),
+        userDiv=document.getElementById('gn-user');
+
+  function draw(arr, taken, out, sleeping, errFlash){
+    inEl.innerHTML='';
+    inEl.parentElement.classList.toggle('sleepy', sleeping);
+    zzEl.style.display = sleeping ? 'inline' : 'none';
+    arr.forEach((v,i)=>{
+      const c=document.createElement('div');
+      c.className='fchip'+(i<taken?' used':(i===taken&&!sleeping?'':''));
+      c.textContent=v;
+      inEl.appendChild(c);
+    });
+    outEl.innerHTML='<span class="brk">(</span>';
+    out.forEach((v,k)=>{
+      const c=document.createElement('div');
+      c.className='fchip'+(k===out.length-1?' newc':'');
+      c.textContent=v;
+      outEl.appendChild(c);
+    });
+    outEl.innerHTML+='<span class="brk">)</span>';
+  }
+
+  /* scripted examples */
+  const EX={
+    A:{arr:[1,2,2,3]},
+    B:{arr:[5,6], overdraw:true}
+  };
+  function buildSteps(d){
+    const s=[]; const out=[];
+    s.push({t:'make', arr:d.arr, taken:0, out:[], sleeping:true,
+      m:'gen = (x² for each x in the numbers) → NOTHING is calculated yet! The belt is asleep 💤. A generator only works when you ask.'});
+    const upto = d.overdraw ? d.arr.length : Math.min(2, d.arr.length);
+    for(let i=0;i<upto;i++){
+      out.push(d.arr[i]*d.arr[i]);
+      s.push({t:'next', arr:d.arr, taken:i+1, out:[...out], sleeping:false,
+        m:'next(gen) → the belt wakes for ONE value: '+d.arr[i]+' → '+d.arr[i]+'² = '+(d.arr[i]*d.arr[i])+'. Then it sleeps again.'});
+    }
+    if(d.overdraw){
+      s.push({t:'stop', arr:d.arr, taken:d.arr.length, out:[...out], sleeping:false,
+        m:'💥 next(gen) once more → StopIteration! The generator is EMPTY — and it cannot rewind. One-time use only.'});
+    } else {
+      const rest=d.arr.slice(2).map(x=>x*x);
+      rest.forEach(v=>out.push(v));
+      s.push({t:'rest', arr:d.arr, taken:d.arr.length, out:[...out], sleeping:false,
+        m:'list(gen) → collects ALL the remaining values in one go: [ '+rest.join(', ')+' ]. The generator is now empty.'});
+    }
+    s.push({t:'done', arr:d.arr, taken:d.arr.length, out:[...out], sleeping:false,
+      m:'🎉 Lazy power: with a list of a CRORE numbers, a generator still uses almost no memory — it makes each square only when asked.'});
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ draw(d.arr,0,[],true); status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    draw(st.arr, st.taken, st.out, st.sleeping);
+    status.innerHTML = st.t==='stop' ? '<span class="no">'+st.m+'</span>'
+                     : st.t==='done' ? '<span class="ok">'+st.m+'</span>' : st.m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('gn-play'),
+    stepBtn:document.getElementById('gn-step'),
+    resetBtn:document.getElementById('gn-reset'),
+    buildSteps, render, speed:3500
+  });
+  player.load(EX.A);
+
+  /* live mode */
+  let L=null;
+  function liveMsg(html,bad){ status.innerHTML = bad?'<span class="no">'+html+'</span>':html; }
+  document.getElementById('gn-make').onclick=()=>{
+    const err=document.getElementById('gn-err');
+    const arr=parseNums(document.getElementById('gn-arr').value, 8, err);
+    if(!arr) return;
+    L={arr, taken:0, out:[]};
+    draw(L.arr, 0, [], true);
+    liveDiv.classList.add('show');
+    liveMsg('Generator created — asleep 💤, zero values calculated. Press next( ) to wake it for one value.');
+  };
+  document.getElementById('gn-next').onclick=()=>{
+    if(!L){ liveMsg('Create your generator first.', true); return; }
+    if(L.taken>=L.arr.length){ draw(L.arr,L.taken,L.out,false); liveMsg('💥 StopIteration! The generator is empty — it cannot rewind. Make a new one.', true); return; }
+    const x=L.arr[L.taken]; L.taken++; L.out.push(x*x);
+    draw(L.arr, L.taken, L.out, false);
+    liveMsg('next( ) → '+x+' → '+x+'² = '+(x*x)+'. The belt sleeps again until your next call.');
+  };
+  document.getElementById('gn-rest').onclick=()=>{
+    if(!L){ liveMsg('Create your generator first.', true); return; }
+    if(L.taken>=L.arr.length){ liveMsg('Nothing left to collect — the generator is already empty.', true); return; }
+    const rest=L.arr.slice(L.taken).map(x=>x*x);
+    L.out.push(...rest); L.taken=L.arr.length;
+    draw(L.arr, L.taken, L.out, false);
+    liveMsg('Collected the rest in one go: [ '+rest.join(', ')+' ]. Generator now empty.');
+  };
+  document.getElementById('gn-again').onclick=()=>{
+    if(!L){ liveMsg('Create your generator first.', true); return; }
+    L.taken=0; L.out=[];
+    draw(L.arr, 0, [], true);
+    liveMsg('A FRESH generator was created (the old one could not rewind!). Asleep again 💤.');
+  };
+  setupModes(document.getElementById('gn-modes'), userDiv, m=>{
+    const isU=m==='U';
+    playerDiv.style.display=isU?'none':'flex';
+    liveDiv.classList.toggle('show', isU && !!L);
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(isU){ L=null; draw([],0,[],true); liveMsg('Type your numbers and press "Create my generator".'); }
+  });
+})();
+
+/* ================= TAB 9 · COMBINATIONS ================= */
+(function(){
+  const inEl=document.getElementById('cb-in'),
+        outEl=document.getElementById('cb-out'),
+        cntEl=document.getElementById('cb-count'),
+        status=document.getElementById('cb-status');
+  function combos(n,r){
+    const res=[];
+    (function h(start,cur){
+      if(cur.length===r){ res.push([...cur]); return; }
+      for(let i=start;i<n;i++){ cur.push(i); h(i+1,cur); cur.pop(); }
+    })(0,[]);
+    return res;
+  }
+  function fact(n){ let f=1; for(let i=2;i<=n;i++) f*=i; return f; }
+  const EX={
+    A:{items:['1','2','3','4'], r:2},
+    B:{items:['Ravi','Sita','Arun','Mary','John'], r:3}
+  };
+  function buildSteps(d){
+    const all=combos(d.items.length, d.r), s=[];
+    s.push({t:'intro', sel:[], upto:0,
+      m:'Choosing teams of '+d.r+' from '+d.items.length+' items. Order does NOT matter — { '+d.items[0]+', '+d.items[1]+' } and { '+d.items[1]+', '+d.items[0]+' } are the SAME team, counted once.'});
+    all.forEach((cb,k)=>{
+      s.push({t:'combo', sel:cb, upto:k+1,
+        m:'Team '+(k+1)+': { '+cb.map(i=>d.items[i]).join(', ')+' } — notice the items keep their original order.'});
+    });
+    const n=d.items.length, r=d.r, total=fact(n)/(fact(r)*fact(n-r));
+    s.push({t:'done', sel:[], upto:all.length,
+      m:'🎉 Total = '+all.length+' teams. Check with the formula: C('+n+','+r+') = '+n+'! ÷ ('+r+'! × '+(n-r)+'!) = '+total+' ✔'});
+    return s;
+  }
+  function render(pos,steps,d){
+    const st = pos<0 ? {sel:[],upto:0} : steps[pos];
+    inEl.innerHTML='';
+    d.items.forEach((v,i)=>{
+      const c=document.createElement('div');
+      c.className='fchip'+(st.sel.includes(i)?' cur':'');
+      c.textContent=v;
+      inEl.appendChild(c);
+    });
+    const all=combos(d.items.length,d.r);
+    outEl.innerHTML='';
+    for(let k=0;k<st.upto;k++){
+      const g=document.createElement('div');
+      g.className='cgroup'+(k===st.upto-1 && pos>=0 && steps[pos].t==='combo'?' newg':'');
+      g.textContent='{ '+all[k].map(i=>d.items[i]).join(', ')+' }';
+      outEl.appendChild(g);
+    }
+    cntEl.textContent = st.upto>0 ? 'Teams so far: '+st.upto : '';
+    if(pos<0){ status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    status.innerHTML = steps[pos].t==='done' ? '<span class="ok">'+steps[pos].m+'</span>' : steps[pos].m;
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById('cb-play'),
+    stepBtn:document.getElementById('cb-step'),
+    resetBtn:document.getElementById('cb-reset'),
+    buildSteps, render, speed:1950
+  });
+  player.load(EX.A);
+  setupModes(document.getElementById('cb-modes'), document.getElementById('cb-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('cb-err'); err.style.display='none';
+    function bad(msg){ err.textContent=msg; err.style.display='block'; }
+    const items=document.getElementById('cb-arr').value.split(',').map(x=>x.trim()).filter(x=>x);
+    if(items.length<2) return bad('Give at least 2 items.');
+    if(items.length>7) return bad('Maximum 7 items please.');
+    const r=Number(document.getElementById('cb-r').value);
+    if(!Number.isInteger(r)||r<1||r>items.length) return bad('Team size r must be a whole number from 1 to '+items.length+'.');
+    player.load({items, r});
+  }
+  document.getElementById('cb-go').onclick=runUser;
+})();
+
+/* ================= SHARED · LINKED-LIST helpers ================= */
+function drawLL(rowEl, state, opts, doubly){
+  opts=opts||{};
+  rowEl.innerHTML='';
+  if(state.length===0){
+    rowEl.innerHTML='<div class="llend" style="margin:0 auto;">(empty list — head is None)</div>';
+    return;
+  }
+  if(doubly){
+    const e=document.createElement('div'); e.className='llend'; e.textContent='None ←'; rowEl.appendChild(e);
+  }
+  state.forEach((v,i)=>{
+    const nd=document.createElement('div');
+    let cls='llnode';
+    if(i===opts.cur) cls+=' curL';
+    if(i===opts.found) cls+=' foundL';
+    if(i===opts.del) cls+=' delL';
+    if(i===opts.fresh) cls+=' newL';
+    nd.className=cls;
+    let tag='';
+    if(doubly){
+      if(i===0&&i===state.length-1) tag='HEAD · TAIL';
+      else if(i===0) tag='HEAD';
+      else if(i===state.length-1) tag='TAIL';
+    } else if(i===0) tag='HEAD';
+    nd.innerHTML=(tag?'<span class="lltag">'+tag+'</span>':'')
+      +'<span class="ldata">'+v+'</span><span class="lptr">'+(doubly?'⇄':'→')+'</span>';
+    rowEl.appendChild(nd);
+    if(i<state.length-1){
+      const a=document.createElement('span'); a.className='llarrow'; a.textContent=doubly?'⇄':'→';
+      rowEl.appendChild(a);
+    }
+  });
+  const e=document.createElement('div'); e.className='llend'; e.textContent='→ None'; rowEl.appendChild(e);
+}
+function llBuildSteps(ops, doubly){
+  const a=[], s=[];
+  const seqPush=(st)=>s.push(st);
+  ops.forEach(op=>{
+    if(op[0]==='ifront'){
+      a.unshift(op[1]);
+      seqPush({state:[...a], fresh:0, m:'insert_front('+op[1]+') → INSTANT: the new node points to the old head, and HEAD moves to it.'+(doubly?' Its prev is None.':'')});
+    }
+    if(op[0]==='iend'){
+      if(doubly||a.length===0){
+        a.push(op[1]);
+        seqPush({state:[...a], fresh:a.length-1, m:'insert_end('+op[1]+') → '+(doubly?'INSTANT: the TAIL bookmark takes us straight to the last node — no walking!':'list was empty, so it becomes the head.')});
+      } else {
+        for(let i=0;i<a.length;i++){
+          seqPush({state:[...a], cur:i, m:'insert_end('+op[1]+'): walking… node '+i+' ('+a[i]+')'+(i<a.length-1?' has a next — keep going →':' is the LAST node (next is None). Attach here!')});
+        }
+        a.push(op[1]);
+        seqPush({state:[...a], fresh:a.length-1, m:op[1]+' attached at the end. The old last node now points to it.'});
+      }
+    }
+    if(op[0]==='del'){
+      const idx=a.indexOf(op[1]);
+      if(idx===-1){
+        for(let i=0;i<a.length;i++) seqPush({state:[...a], cur:i, m:'delete('+op[1]+'): checking node '+i+' ('+a[i]+')… not it.'});
+        seqPush({state:[...a], m:'⚠ '+op[1]+' is not in the list — nothing deleted.', bad:true});
+      } else {
+        for(let i=0;i<=idx;i++) seqPush({state:[...a], cur:i, m:'delete('+op[1]+'): checking node '+i+' ('+a[i]+')… '+(i===idx?'FOUND it.':'not it, walk on →')});
+        let how;
+        if(doubly){
+          if(a.length===1) how='it was the ONLY node → both HEAD and TAIL become None.';
+          else if(idx===0) how='it is the HEAD → HEAD moves to the next node, whose prev becomes None.';
+          else if(idx===a.length-1) how='it is the TAIL → TAIL moves to the previous node, whose next becomes None.';
+          else how='rewire BOTH sides: previous node\u2019s next jumps forward, next node\u2019s prev jumps back.';
+        } else {
+          how = idx===0 ? 'it is the HEAD → HEAD simply moves to the next node.'
+                        : 'the previous node\u2019s pointer BYPASSES it — the chain heals.';
+        }
+        seqPush({state:[...a], del:idx, m:'Unlinking '+op[1]+': '+how});
+        a.splice(idx,1);
+        seqPush({state:[...a], m:op[1]+' removed. '+(a.length?'Chain: '+a.join(' → '):'List is now empty.')});
+      }
+    }
+    if(op[0]==='search'){
+      const idx=a.indexOf(op[1]);
+      const upto = idx===-1 ? a.length-1 : idx;
+      for(let i=0;i<=upto && a.length;i++){
+        if(i===idx) seqPush({state:[...a], found:i, m:'search('+op[1]+') → 🎉 FOUND at position '+i+'!'});
+        else seqPush({state:[...a], cur:i, m:'search('+op[1]+'): node '+i+' is '+a[i]+' — not it, walk on →'});
+      }
+      if(idx===-1) seqPush({state:[...a], m:'Reached None — '+op[1]+' is NOT in the list. Returns −1.', bad:true});
+    }
+    if(op[0]==='fwd'){
+      const out=[];
+      a.forEach((v,i)=>{ out.push(v); seqPush({state:[...a], cur:i, seq:[...out], seqlbl:'Forward:', m:'Walk FORWARD from HEAD using next: visiting '+v+'.'}); });
+      seqPush({state:[...a], seq:[...out], seqlbl:'Forward:', m:'Forward walk complete: '+out.join(' ⇄ ')});
+    }
+    if(op[0]==='bwd'){
+      const out=[];
+      for(let i=a.length-1;i>=0;i--){ out.push(a[i]); seqPush({state:[...a], cur:i, seq:[...out], seqlbl:'Backward:', m:'Walk BACKWARD from TAIL using prev: visiting '+a[i]+'.'}); }
+      seqPush({state:[...a], seq:[...out], seqlbl:'Backward:', m:'Backward walk complete: '+out.join(' ⇄ ')+' — only possible because every node remembers its prev!'});
+    }
+  });
+  s.push({state:[...a], done:true, m:'Sequence finished. Final chain: '+(a.length?a.join(doubly?' ⇄ ':' → ')+' → None':'(empty)')});
+  return s;
+}
+function makeLLTab(prefix, doubly, EXA, EXB){
+  const rowEl=document.getElementById(prefix+'-row'),
+        status=document.getElementById(prefix+'-status'),
+        seqEl=document.getElementById(prefix+'-seq'),
+        playerDiv=document.getElementById(prefix+'-player'),
+        liveDiv=document.getElementById(prefix+'-live');
+  function render(pos,steps,d){
+    if(pos<0){ drawLL(rowEl, [], {}, doubly); if(seqEl) seqEl.innerHTML=''; status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    drawLL(rowEl, st.state, st, doubly);
+    if(seqEl){
+      seqEl.innerHTML='';
+      if(st.seq){
+        seqEl.innerHTML='<span class="slbl">'+st.seqlbl+'</span>';
+        st.seq.forEach(v=>{ const c=document.createElement('div'); c.className='fchip'; c.textContent=v; seqEl.appendChild(c); });
+      }
+    }
+    status.innerHTML = st.bad ? '<span class="no">'+st.m+'</span>' : (st.done||/🎉/.test(st.m) ? '<span class="ok">'+st.m+'</span>' : st.m);
+  }
+  const player=makePlayer({
+    playBtn:document.getElementById(prefix+'-play'),
+    stepBtn:document.getElementById(prefix+'-step'),
+    resetBtn:document.getElementById(prefix+'-reset'),
+    buildSteps:(ops)=>llBuildSteps(ops, doubly), render, speed:1750
+  });
+  player.load(EXA);
+  /* live mode: each button animates ONE operation on the persistent list */
+  let live=[], animTimer=null;
+  function liveRun(op){
+    if(animTimer){ clearInterval(animTimer); animTimer=null; }
+    const before=[...live];
+    const steps=llBuildSteps([op], doubly).slice(0,-1); /* drop the generic done step */
+    /* recompute final state */
+    const tmp=[...before];
+    if(op[0]==='ifront') tmp.unshift(op[1]);
+    if(op[0]==='iend') tmp.push(op[1]);
+    if(op[0]==='del'){ const i=tmp.indexOf(op[1]); if(i>-1) tmp.splice(i,1); }
+    /* but llBuildSteps starts from empty — rebuild with current list as base */
+    const ops2 = live.map(v=>['iend',v]);  /* silently build */
+    const full=llBuildSteps([...ops2, op], doubly);
+    /* skip the silent build steps */
+    let skip=0;
+    const probe=llBuildSteps(ops2, doubly);
+    skip=probe.length-1; /* probe includes done step; full's build part = probe minus done */
+    const anim=full.slice(skip, full.length-1);
+    live=tmp;
+    let k=-1;
+    animTimer=setInterval(()=>{
+      k++;
+      if(k>=anim.length){ clearInterval(animTimer); animTimer=null; return; }
+      const st=anim[k];
+      drawLL(rowEl, st.state, st, doubly);
+      if(seqEl){
+        seqEl.innerHTML='';
+        if(st.seq){
+          seqEl.innerHTML='<span class="slbl">'+st.seqlbl+'</span>';
+          st.seq.forEach(v=>{ const c=document.createElement('div'); c.className='fchip'; c.textContent=v; seqEl.appendChild(c); });
+        }
+      }
+      status.innerHTML = st.bad ? '<span class="no">'+st.m+'</span>' : (/🎉/.test(st.m)?'<span class="ok">'+st.m+'</span>':st.m);
+    }, 1400);
+  }
+  function val(){
+    const v=document.getElementById(prefix+'-val').value.trim();
+    if(!v){ status.innerHTML='<span class="no">Type a value first.</span>'; return null; }
+    return isNaN(Number(v)) ? v : Number(v);
+  }
+  document.getElementById(prefix+'-if').onclick=()=>{ const v=val(); if(v===null)return; if(live.length>=8){status.innerHTML='<span class="no">8 nodes max here — delete something first.</span>';return;} liveRun(['ifront',v]); };
+  document.getElementById(prefix+'-ie').onclick=()=>{ const v=val(); if(v===null)return; if(live.length>=8){status.innerHTML='<span class="no">8 nodes max here — delete something first.</span>';return;} liveRun(['iend',v]); };
+  document.getElementById(prefix+'-del').onclick=()=>{ const v=val(); if(v===null)return; liveRun(['del',v]); };
+  const srch=document.getElementById(prefix+'-srch');
+  if(srch) srch.onclick=()=>{ const v=val(); if(v===null)return; liveRun(['search',v]); };
+  const fwd=document.getElementById(prefix+'-fwd');
+  if(fwd) fwd.onclick=()=>liveRun(['fwd']);
+  const bwd=document.getElementById(prefix+'-bwd');
+  if(bwd) bwd.onclick=()=>liveRun(['bwd']);
+  document.getElementById(prefix+'-clear').onclick=()=>{ if(animTimer){clearInterval(animTimer);animTimer=null;} live=[]; drawLL(rowEl,[],{},doubly); if(seqEl)seqEl.innerHTML=''; status.textContent='List cleared. Build your own chain!'; };
+  setupModes(document.getElementById(prefix+'-modes'), {classList:{toggle:()=>{}}}, m=>{
+    const isU=m==='U';
+    playerDiv.style.display=isU?'none':'flex';
+    liveDiv.classList.toggle('show', isU);
+    if(animTimer){clearInterval(animTimer);animTimer=null;}
+    if(m==='A') player.load(EXA);
+    if(m==='B') player.load(EXB);
+    if(isU){ live=[]; drawLL(rowEl,[],{},doubly); if(seqEl)seqEl.innerHTML=''; status.textContent='Your turn! Type a value and build your own chain.'; }
+  });
+}
+
+/* ================= TAB 10 · SINGLY LINKED LIST ================= */
+makeLLTab('sl', false,
+  [['iend',10],['iend',20],['ifront',5],['search',20],['del',10]],
+  [['ifront',7],['iend',9],['iend',4],['del',7],['search',99]]
+);
+
+/* ================= TAB 11 · DOUBLY LINKED LIST ================= */
+makeLLTab('dl', true,
+  [['iend',10],['iend',20],['ifront',5],['fwd'],['bwd']],
+  [['iend',1],['iend',2],['iend',3],['del',1],['del',3],['del',2]]
+);
+
+/* ================= TAB 12 · BINARY SEARCH TREE ================= */
+(function(){
+  const drawEl=document.getElementById('bt-draw'),
+        seqEl=document.getElementById('bt-seq'),
+        status=document.getElementById('bt-status');
+
+  function insert(node,key){ if(!node) return {key,left:null,right:null};
+    if(key<node.key) node.left=insert(node.left,key);
+    else if(key>node.key) node.right=insert(node.right,key);
+    return node; }
+  function clone(n){ return n?{key:n.key,left:clone(n.left),right:clone(n.right)}:null; }
+  function inorder(n,out){ if(n){inorder(n.left,out);out.push(n.key);inorder(n.right,out);} return out; }
+  function preorder(n,out){ if(n){out.push(n.key);preorder(n.left,out);preorder(n.right,out);} return out; }
+  function postorder(n,out){ if(n){postorder(n.left,out);postorder(n.right,out);out.push(n.key);} return out; }
+
+  function treeSVG(root, hl){
+    hl=hl||{};
+    if(!root) return '<div class="nosvg" style="margin:0 auto">tree is empty</div>';
+    const pos={}; let idx=0, maxd=0;
+    (function assign(n,d){ if(!n)return; assign(n.left,d+1); pos[n.key]={x:idx++,y:d}; maxd=Math.max(maxd,d); assign(n.right,d+1); })(root,0);
+    const W=idx*54+30, H=(maxd+1)*62+30;
+    let edges='', nodes='';
+    (function walk(n){
+      if(!n)return;
+      const p=pos[n.key];
+      [n.left,n.right].forEach(c=>{
+        if(c){ const q=pos[c.key];
+          const on = (hl.path&&hl.path.includes(n.key)&&hl.path.includes(c.key));
+          edges+='<line x1="'+(p.x*54+42)+'" y1="'+(p.y*62+38)+'" x2="'+(q.x*54+42)+'" y2="'+(q.y*62+38)+'" stroke="'+(on?'#f2a541':'#a8cdb6')+'" stroke-width="'+(on?3.5:2.5)+'"/>'; }
+      });
+      walk(n.left); walk(n.right);
+    })(root);
+    (function walk2(n){
+      if(!n)return;
+      const p=pos[n.key];
+      let fill='#fff', stroke='#2f8a4e', txt='#1f6338', extra='';
+      if(hl.visited&&hl.visited.includes(n.key)){ fill='#c9f0d8'; }
+      if(hl.path&&hl.path.includes(n.key)){ fill='#ffe2ae'; stroke='#d98c1f'; }
+      if(n.key===hl.cur){ fill='#2f8a4e'; txt='#fff'; extra=' class="pulseNode"'; }
+      if(n.key===hl.found){ fill='#1d8a4e'; stroke='#1d8a4e'; txt='#fff'; extra=' class="pulseNode"'; }
+      nodes+='<g'+extra+'><circle cx="'+(p.x*54+42)+'" cy="'+(p.y*62+38)+'" r="19" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.5"/>'
+        +'<text x="'+(p.x*54+42)+'" y="'+(p.y*62+43)+'" text-anchor="middle" font-size="13.5" font-weight="800" fill="'+txt+'" font-family="Georgia,serif">'+n.key+'</text></g>';
+      walk2(n.left); walk2(n.right);
+    })(root);
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.min(W,640)+'" style="max-width:100%" aria-hidden="true">'+edges+nodes+'</svg>';
+  }
+
+  function buildSteps(d){
+    const s=[]; let root=null;
+    s.push({t:'intro', tree:null, m:'The tree starts empty. Golden rule at every node: smaller → LEFT, bigger → RIGHT.'});
+    d.values.forEach(v=>{
+      /* trace the path */
+      const path=[]; let n=root, msg=[];
+      while(n){ path.push(n.key);
+        if(v<n.key){ msg.push(v+' < '+n.key+' → go LEFT'); n=n.left; }
+        else { msg.push(v+' > '+n.key+' → go RIGHT'); n=n.right; } }
+      root=insert(root,v);
+      s.push({t:'ins', tree:clone(root), path:[...path,v], cur:v,
+        m:'Insert '+v+': '+(msg.length? msg.join('; ')+'; empty spot → place '+v+' there.' : 'tree is empty → '+v+' becomes the ROOT.')});
+    });
+    if(d.action==='search'){
+      let n=root; const path=[]; let found=false;
+      while(n){ path.push(n.key);
+        if(d.target===n.key){ found=true;
+          s.push({t:'srch', tree:clone(root), path:[...path], found:n.key,
+            m:'search('+d.target+'): '+d.target+' = '+n.key+' → 🎉 FOUND! Only '+path.length+' question'+(path.length>1?'s':'')+' were needed.'});
+          break; }
+        const dir = d.target<n.key?'LEFT':'RIGHT';
+        s.push({t:'srch', tree:clone(root), path:[...path], cur:n.key,
+          m:'search('+d.target+'): '+d.target+(d.target<n.key?' < ':' > ')+n.key+' → go '+dir+'. Half the tree thrown away!'});
+        n = d.target<n.key ? n.left : n.right;
+      }
+      if(!found) s.push({t:'srch', tree:clone(root), path:[...path], bad:true,
+        m:'Reached an empty branch — '+d.target+' is NOT in the tree. Returns False.'});
+    } else {
+      const fn = d.action==='pre'?preorder : d.action==='post'?postorder : inorder;
+      const name = d.action==='pre'?'Preorder (Node → Left → Right)' : d.action==='post'?'Postorder (Left → Right → Node)' : 'Inorder (Left → Node → Right)';
+      const order=fn(root,[]);
+      const visited=[];
+      s.push({t:'twalk', tree:clone(root), m:name+' walk begins…', seq:[]});
+      order.forEach(k=>{
+        visited.push(k);
+        s.push({t:'twalk', tree:clone(root), visited:[...visited], cur:k, seq:[...visited],
+          m:name.split(' ')[0]+' visits '+k+'.'});
+      });
+      const tail = d.action==='in' ? ' — perfectly SORTED! The tree gives sorted order for free.' : '.';
+      s.push({t:'done2', tree:clone(root), visited:[...visited], seq:[...visited],
+        m:'🎉 '+name.split(' ')[0]+' result: '+order.join(', ')+tail});
+    }
+    return s;
+  }
+  function render(pos,steps,d){
+    if(pos<0){ drawEl.innerHTML=treeSVG(null); seqEl.innerHTML=''; status.textContent='Press ▶ Play or › Step to begin.'; return; }
+    const st=steps[pos];
+    drawEl.innerHTML=treeSVG(st.tree, st);
+    seqEl.innerHTML='';
+    if(st.seq && st.seq.length){
+      seqEl.innerHTML='<span class="slbl">OUTPUT:</span>';
+      st.seq.forEach(v=>{ const c=document.createElement('div'); c.className='fchip'; c.textContent=v; seqEl.appendChild(c); });
+    }
+    status.innerHTML = st.bad ? '<span class="no">'+st.m+'</span>'
+      : (st.t==='done2'||/🎉/.test(st.m) ? '<span class="ok">'+st.m+'</span>' : st.m);
+  }
+  const EX={
+    A:{values:[50,30,70,20,40,60,80], action:'in'},
+    B:{values:[50,30,70,20,40,60,80], action:'search', target:40}
+  };
+  const player=makePlayer({
+    playBtn:document.getElementById('bt-play'),
+    stepBtn:document.getElementById('bt-step'),
+    resetBtn:document.getElementById('bt-reset'),
+    buildSteps, render, speed:2650
+  });
+  player.load(EX.A);
+  const actSel=document.getElementById('bt-act');
+  actSel.onchange=()=>{ document.getElementById('bt-tgtw').style.display = actSel.value==='search'?'block':'none'; };
+  setupModes(document.getElementById('bt-modes'), document.getElementById('bt-user'), m=>{
+    if(m==='A') player.load(EX.A);
+    if(m==='B') player.load(EX.B);
+    if(m==='U') runUser();
+  });
+  function runUser(){
+    const err=document.getElementById('bt-err'); err.style.display='none';
+    const arr=parseNums(document.getElementById('bt-arr').value, 9, err);
+    if(!arr) return;
+    const uniq=[...new Set(arr)];
+    if(uniq.length!==arr.length){ err.textContent='Please avoid repeated values — a BST keeps each value once.'; err.style.display='block'; return; }
+    const action=actSel.value;
+    if(action==='search'){
+      const t=Number(document.getElementById('bt-tgt').value);
+      if(!Number.isFinite(t)){ err.textContent='Type a number to search for.'; err.style.display='block'; return; }
+      player.load({values:uniq, action:'search', target:t});
+    } else {
+      player.load({values:uniq, action});
+    }
+  }
+  document.getElementById('bt-go').onclick=runUser;
+})();
+</script>
+</body>
+</html>
